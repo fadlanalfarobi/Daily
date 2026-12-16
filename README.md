@@ -10,8 +10,8 @@ Tenang dan minimalis. Satu layar untuk satu aksi utama. Konten singkat yang sela
 
 Navigasi bawah: **Hari ini · Kebiasaan · Fokus · Jurnal · Lainnya**.
 
-- **Mulai (onboarding):** pilih satu dari lima pilar (Pikiran, Tubuh, Keterampilan, Relasi, Keuangan) dan jam pengingat harian.
-- **Hari ini:** satu ide singkat dari 150 ide di lima pilar. Pilar utamamu muncul 2 dari 5 hari, sisanya bergantian dari pilar lain. Tidak ada ide yang berulang selama 75 hari pertama, satu aksi kecil yang bisa dicentang (sebagian dilengkapi timer), dan satu pertanyaan refleksi.
+- **Mulai (onboarding):** pilih satu dari enam pilar (Pikiran, Tubuh, Keterampilan, Relasi, Keluarga, Keuangan) dan jam pengingat harian.
+- **Hari ini:** satu ide singkat dari 180 ide di enam pilar. Pilar utamamu muncul 2 dari 5 hari, sisanya bergantian dari pilar lain. Tidak ada ide yang berulang selama 75 hari pertama. Pilar Keluarga berisi ide untuk pasangan, anak, orang tua, dan suasana di rumah, satu aksi kecil yang bisa dicentang (sebagian dilengkapi timer), dan satu pertanyaan refleksi.
 - **Kebiasaan:** centang harian, streak ringan (satu hari bolos tidak memutus streak), dan riwayat 7 hari terakhir.
 - **Fokus:** timer pomodoro 25/5/15 menit dengan hitungan sesi harian.
 - **Jurnal:** suasana hati, lalu 1 sampai 3 pertanyaan per hari (bisa ganti pertanyaan), tersimpan otomatis. Pertanyaan ke-2 dan ke-3 diambil dari kumpulan 30 pertanyaan yang berganti tiap hari.
@@ -19,7 +19,7 @@ Navigasi bawah: **Hari ini · Kebiasaan · Fokus · Jurnal · Lainnya**.
   - Review mingguan: apa yang berjalan, apa yang macet, pilar minggu depan.
   - Target pribadi dengan pilar, tenggat, dan progres.
   - Roda kehidupan: 8 area hidup sebagai grafik radar.
-  - Lima pilar pertumbuhan: ketuk praktik untuk menjadikannya kebiasaan.
+  - Enam pilar pertumbuhan: ketuk praktik untuk menjadikannya kebiasaan.
   - Program 30 hari yang menandai minggu tempat kamu berada.
   - Pengaturan & data: pilar utama, pengingat, kunci jurnal, ekspor dan impor.
 

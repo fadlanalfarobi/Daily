@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#24614a">
 <title>Tumbuh pengembangan diri</title>
-<meta name="claude:search" content="Aplikasi web pengembangan diri berbahasa Indonesia yang tenang dan mobile-first: pilih satu dari lima pilar (Pikiran, Tubuh, Keterampilan, Relasi, Keuangan), lalu setiap hari dapat satu ide singkat, satu aksi kecil untuk dicentang, dan satu pertanyaan refleksi. Ada pelacak kebiasaan dengan riwayat 7 hari, timer fokus, target, roda kehidupan, program 30 hari, jurnal dengan suasana hati yang tersimpan otomatis dan bisa dikunci kata sandi, review mingguan, pengingat harian, serta ekspor dan impor data. Tampilan minimalis hijau lembut seperti aplikasi habit tracker.">
+<meta name="claude:search" content="Aplikasi web pengembangan diri berbahasa Indonesia yang tenang dan mobile-first: pilih satu dari enam pilar (Pikiran, Tubuh, Keterampilan, Relasi, Keluarga, Keuangan), lalu setiap hari dapat satu ide singkat, satu aksi kecil untuk dicentang, dan satu pertanyaan refleksi. Ada pelacak kebiasaan dengan riwayat 7 hari, timer fokus, target, roda kehidupan, program 30 hari, jurnal dengan suasana hati yang tersimpan otomatis dan bisa dikunci kata sandi, review mingguan, pengingat harian, serta ekspor dan impor data. Tampilan minimalis hijau lembut seperti aplikasi habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -272,7 +272,8 @@ const FOCI={
  pikiran:{n:'Pikiran',d:'Fokus, belajar, dan cara kamu berpikir.'},
  tubuh:{n:'Tubuh',d:'Tidur, gerak, dan makan yang menjaga energimu.'},
  keterampilan:{n:'Keterampilan',d:'Kemampuan yang ingin kamu asah sedikit demi sedikit.'},
- relasi:{n:'Relasi',d:'Hubungan baik dengan keluarga, teman, dan sekitar.'},
+ relasi:{n:'Relasi',d:'Hubungan baik dengan teman, rekan kerja, dan lingkungan sekitar.'},
+ keluarga:{n:'Keluarga',d:'Pasangan, anak, orang tua, dan suasana di rumah.'},
  keuangan:{n:'Keuangan',d:'Rasa aman dan kebiasaan mengelola uang.'}
 };
 const OLDFOCUS={proaktif:'pikiran',prioritas:'keterampilan',recharge:'tubuh'};
@@ -328,7 +329,8 @@ const SUGG={
  pikiran:['Menulis tiga hal yang disyukuri','Jeda tiga napas sebelum merespons','Tanpa layar 30 menit sebelum tidur'],
  tubuh:['Jalan kaki 10 menit','Tidur sebelum pukul 23.00','Minum air putih sebelum kopi'],
  keterampilan:['Latihan terarah 30 menit','Fokus 25 menit tanpa ponsel','Catat satu hal yang dipelajari hari ini'],
- relasi:['Hubungi satu teman atau keluarga','Makan tanpa ponsel','Ucapkan terima kasih kepada satu orang'],
+ relasi:['Hubungi satu teman lama','Dengarkan tanpa menyela','Ucapkan terima kasih kepada satu orang'],
+ keluarga:['Waktu 15 menit bersama keluarga tanpa ponsel','Ngobrol 10 menit dengan pasangan','Makan malam bersama tanpa layar'],
  keuangan:['Catat pengeluaran harian','Sisihkan tabungan dulu','Cek saldo dan pengeluaran sebelum tidur']
 };
 
@@ -339,6 +341,7 @@ const PILLARS=[
  {k:'Tubuh',s:'Tidur, gerak, dan makan.',c:'#d9782f',d:'M22 36s-13-8-13-17a7 7 0 0 1 13-4 7 7 0 0 1 13 4c0 9-13 17-13 17z',l:['Jalan kaki 7.000 langkah','Tidur 7 sampai 8 jam','Air putih sebelum kopi']},
  {k:'Keterampilan',s:'Kemampuan yang ingin kamu asah.',c:'#3a74d0',d:'M8 30l10-10 6 6 12-14M28 12h8v8',l:['Latihan terarah 30 menit','Satu proyek kecil per bulan','Minta umpan balik tiap minggu']},
  {k:'Relasi',s:'Keluarga, teman, dan komunitas.',c:'#c2417a',d:'M15 20a6 6 0 1 0 0-.1M29 20a6 6 0 1 0 0-.1M6 36c1-6 5-9 9-9s8 3 9 9M20 36c1-6 5-9 9-9s8 3 9 9',l:['Hubungi satu teman lama','Makan tanpa ponsel','Dengarkan tanpa menyela']},
+ {k:'Keluarga',s:'Pasangan, anak, orang tua, dan suasana di rumah.',c:'#1b8a8f',d:'M8 20L22 8l14 12v16H8zM18 36V26h8v10',l:['Waktu 15 menit bersama keluarga tanpa ponsel','Ngobrol 10 menit dengan pasangan','Makan malam bersama tanpa layar']},
  {k:'Keuangan',s:'Rasa aman dan kebiasaan mengelola uang.',c:'#b88a12',d:'M8 14h28v18H8zM8 20h28M28 26h4',l:['Catat pengeluaran harian','Sisihkan dulu, belanja kemudian','Bangun dana darurat sedikit demi sedikit']}
 ];
 const AREAS=['Karier','Keuangan','Kesehatan','Keluarga','Pertemanan','Pengembangan diri','Rekreasi','Lingkungan'];
@@ -348,7 +351,7 @@ const WEEKS=[
  {w:'Hari 15 sampai 21',t:'Tetapkan arah',l:['Tulis satu target 90 hari yang terukur','Pecah menjadi langkah mingguan','Cari satu teman untuk saling mengingatkan']},
  {w:'Hari 22 sampai 30',t:'Evaluasi dan naik level',l:['Isi ulang roda kehidupan, bandingkan','Pertahankan yang berhasil, lepaskan yang tidak','Tambah satu kebiasaan baru dari pilar lain']}
 ];
-const MORE=[['review','cal','Review mingguan','Apa yang berjalan, apa yang macet, fokus minggu depan'],['target','target','Target pribadi','Target terukur dengan tenggat dan progres'],['roda','wheel','Roda kehidupan','Nilai 8 area hidup dalam satu grafik'],['pilar','pillar','Lima pilar pertumbuhan','Praktik kecil untuk pikiran, tubuh, dan lainnya'],['program','flag','Program 30 hari','Satu langkah per minggu untuk memulai'],['saya','gear','Pengaturan & data','Fokus, pengingat, privasi, ekspor dan impor']];
+const MORE=[['review','cal','Review mingguan','Apa yang berjalan, apa yang macet, fokus minggu depan'],['target','target','Target pribadi','Target terukur dengan tenggat dan progres'],['roda','wheel','Roda kehidupan','Nilai 8 area hidup dalam satu grafik'],['pilar','pillar','Enam pilar pertumbuhan','Praktik kecil untuk pikiran, tubuh, dan lainnya'],['program','flag','Program 30 hari','Satu langkah per minggu untuk memulai'],['saya','gear','Pengaturan & data','Fokus, pengingat, privasi, ekspor dan impor']];
 const FM=[{k:'Fokus',m:25},{k:'Istirahat',m:5},{k:'Istirahat panjang',m:15}];
 
 const MORE_IDEAS={
@@ -479,6 +482,38 @@ const MORE_IDEAS={
  ]
 };
 for(const k in MORE_IDEAS)IDEAS[k].push(...MORE_IDEAS[k]);
+IDEAS.keluarga=[
+ {t:'Bermain di lantai',b:'Anak merasa dicintai lewat perhatian penuh. Lima belas menit mengikuti permainan pilihannya lebih berarti daripada berjam-jam berada di dekatnya sambil memegang ponsel.',a:'Bermain 15 menit bersama anak dengan mengikuti permainan yang ia pilih, tanpa ponsel.',m:15,p:'Apa yang kamu perhatikan dari caranya bermain?'},
+ {t:'Ngobrol dengan pasangan',b:'Banyak pasangan hanya berbicara tentang urusan rumah dan anak. Percakapan singkat tentang hal lain menjaga kedekatan sebagai dua orang.',a:'Ngobrol 10 menit dengan pasangan tentang hal selain urusan rumah dan anak.',m:10,p:'Kapan terakhir kali kalian berbicara tentang hal-hal yang kamu sukai?'},
+ {t:'Satu cerita sebelum tidur',b:'Ritual kecil sebelum tidur menjadi kenangan yang bertahan lama. Tidak perlu buku baru, cerita pendek yang kamu karang sendiri juga berharga.',a:'Bacakan satu buku atau ceritakan satu cerita pendek kepada anak sebelum tidur.',p:'Bagian cerita mana yang ia sukai atau tanyakan?'},
+ {t:'Ucapkan terima kasih untuk hal rutin',b:'Hal yang dikerjakan setiap hari mudah dianggap biasa. Ucapan terima kasih mengembalikan rasa dihargai.',a:'Ucapkan terima kasih kepada pasangan atau anggota keluarga untuk satu hal rutin yang mereka kerjakan.',p:'Hal rutin apa di rumah yang jarang kamu hargai?'},
+ {t:'Setinggi mata anak',b:'Berjongkok sejajar dengan anak saat ia berbicara menunjukkan bahwa kita sungguh mendengarkan. Anak merasa penting ketika dilihat.',a:'Saat anak bercerita hari ini, berjongkok dan tatap matanya sampai ia selesai.',p:'Apa yang ia ceritakan yang belum pernah kamu dengar sebelumnya?'},
+ {t:'Pulang kerja, hadir di rumah',b:'Perpindahan dari kantor ke rumah sering membuat kita membawa pikiran pekerjaan ke dalam rumah. Jeda singkat membantu kita benar-benar hadir.',a:'Sebelum masuk rumah, tarik napas tiga kali, lalu sapa keluarga dulu sebelum memegang ponsel.',p:'Apa yang biasanya kamu bawa dari kantor ke rumah?'},
+ {t:'Beri pilihan kecil',b:'Anak perlu merasa punya kendali atas hal-hal kecil. Dua pilihan sederhana mengurangi banyak perlawanan.',a:'Beri anak dua pilihan sederhana hari ini, misalnya baju yang dipakai atau camilan.',p:'Bagaimana reaksinya saat ia boleh memilih?'},
+ {t:'Apa yang paling melelahkan?',b:'Pasangan sering memikul beban yang tidak terlihat. Bertanya dengan tulus membuka ruang untuk saling membantu tanpa menebak-nebak.',a:'Tanyakan kepada pasangan: bagian mana dari harimu yang paling melelahkan?',p:'Apa yang bisa kamu ringankan dari bebannya?'},
+ {t:'Beri nama pada perasaan anak',b:'Anak kecil belum punya kata untuk perasaannya. Saat kita menyebutnya, ia belajar mengenali dan perlahan mengelolanya.',a:'Saat anak marah atau sedih, sebutkan perasaannya dengan kata sederhana, misalnya "Kamu kesal ya".',p:'Bagaimana anak bereaksi ketika perasaannya disebut?'},
+ {t:'Kejutan kecil',b:'Perhatian kecil yang tidak diminta lebih berkesan daripada hadiah besar. Itu menunjukkan bahwa kita memikirkan orang itu.',a:'Lakukan satu hal kecil yang disukai pasangan, seperti membuatkan teh atau mengirim pesan manis.',p:'Apa hal kecil yang biasanya membuat pasanganmu senang?'},
+ {t:'Pelukan tanpa alasan',b:'Sentuhan hangat membuat anggota keluarga merasa aman. Pelukan singkat tidak membutuhkan alasan khusus.',a:'Peluk anggota keluargamu setidaknya tiga kali hari ini tanpa diminta.',p:'Siapa yang paling terlihat senang saat dipeluk?'},
+ {t:'Makan bersama tanpa layar',b:'Waktu makan adalah salah satu kesempatan paling alami untuk berkumpul. Ponsel dan televisi membuatnya sekadar rutinitas.',a:'Makan satu waktu makan bersama keluarga tanpa ponsel dan tanpa televisi.',p:'Apa yang kalian bicarakan saat makan tanpa layar?'},
+ {t:'Telepon orang tua',b:'Orang tua sering menunggu kabar tanpa mau mengganggu. Satu panggilan singkat sering berarti lebih dari yang kita kira.',a:'Telepon orang tua, mertua, atau anggota keluarga yang lebih tua dan tanyakan kabarnya.',p:'Apa yang ingin kamu ketahui dari mereka yang belum pernah kamu tanyakan?'},
+ {t:'Rutinitas yang bisa ditebak',b:'Anak merasa aman ketika tahu apa yang akan terjadi. Urutan kegiatan yang sama membuat transisi lebih mudah, terutama sebelum tidur.',a:'Tentukan satu rutinitas kecil, misalnya urutan sebelum tidur, dan jalankan dengan urutan yang sama.',p:'Bagian rutinitas mana yang paling membuat anak tenang?'},
+ {t:'Bagi tugas rumah',b:'Beban rumah yang tidak dibicarakan sering menjadi sumber kesal. Pembagian yang jelas membuat semua orang merasa adil.',a:'Tulis tiga tugas rumah rutin, lalu sepakati bersama siapa yang mengerjakan apa.',p:'Bagian mana dari tugas rumah yang selama ini tidak terlihat?'},
+ {t:'Puji usahanya',b:'Memuji usaha membuat anak berani mencoba lagi, sedangkan memuji hasil saja membuatnya takut gagal.',a:'Puji usaha anak hari ini, bukan hanya hasilnya: "Kamu sudah berusaha keras."',p:'Usaha apa dari anakmu yang hari ini ingin kamu hargai?'},
+ {t:'Berdua setelah anak tidur',b:'Waktu berdua perlu dijadwalkan, terutama saat anak masih kecil dan harimu penuh. Setengah jam tanpa layar sudah berarti.',a:'Sisihkan 30 menit berdua setelah anak tidur untuk ngobrol atau menikmati sesuatu bersama, tanpa layar.',m:30,p:'Apa yang kalian nikmati saat berdua tanpa gangguan?'},
+ {t:'Tugas kecil di rumah',b:'Anak kecil senang merasa berguna. Tugas sederhana membuatnya merasa menjadi bagian dari keluarga.',a:'Ajak anak membantu satu hal kecil di rumah, lalu ucapkan terima kasih.',p:'Apa yang membuatnya bangga saat membantu?'},
+ {t:'Mendengar tanpa memberi solusi',b:'Saat pasangan bercerita tentang harinya, sering kali ia hanya ingin didengar. Solusi yang terlalu cepat bisa terasa seperti penolakan.',a:'Dengarkan cerita pasanganmu hari ini sampai selesai, tanpa memberi saran kecuali diminta.',p:'Apa yang ia butuhkan saat bercerita: solusi atau telinga?'},
+ {t:'Bernapas sebelum menanggapi',b:'Tantrum dan penolakan adalah bagian dari perkembangan anak kecil. Respons yang tenang membantunya belajar menenangkan diri.',a:'Saat anak rewel hari ini, tarik napas tiga kali sebelum menanggapinya.',p:'Apa yang paling sering membuat kesabaranmu menipis?'},
+ {t:'Apresiasi peran yang tak terlihat',b:'Mengurus rumah dan keluarga adalah pekerjaan nyata yang sering luput dari perhatian. Menyebutnya membuat pasangan merasa dilihat.',a:'Sebutkan satu hal yang dikerjakan pasanganmu yang selama ini jarang kamu perhatikan.',p:'Apa yang akan berbeda jika hal itu tidak dikerjakan?'},
+ {t:'Cerita dari foto lama',b:'Foto lama adalah pintu ke kenangan keluarga. Anak senang mendengar bahwa ia dulu juga kecil.',a:'Lihat satu foto lama bersama keluarga dan ceritakan kisah di balik foto itu.',p:'Kenangan keluarga apa yang ingin kamu ceritakan kepada anakmu?'},
+ {t:'Bicarakan hal yang mengganjal',b:'Masalah kecil yang dipendam bisa menjadi besar. Memilih waktu yang tenang, bukan saat lelah, membuat percakapan lebih ringan.',a:'Catat satu hal yang mengganjal, lalu tentukan waktu tenang untuk membicarakannya dengan lembut.',p:'Bagaimana kamu ingin menyampaikannya agar didengar?'},
+ {t:'Berjalan bersama keluarga',b:'Berjalan santai bersama membuat percakapan mengalir dan memberi anak kesempatan mengamati dunia.',a:'Ajak keluarga berjalan santai 20 menit di sekitar rumah, dan biarkan anak berhenti mengamati apa pun.',m:20,p:'Apa yang paling menarik perhatian anak saat berjalan?'},
+ {t:'Ucapkan terima kasih kepada orang tua',b:'Banyak orang baru menyadari pengorbanan orang tua setelah menjadi orang tua. Ucapan terima kasih mungkin sudah lama ditunggu.',a:'Sampaikan terima kasih kepada orang tuamu untuk satu hal spesifik yang mereka lakukan untukmu.',p:'Pelajaran apa dari orang tuamu yang kini kamu pakai?'},
+ {t:'Tradisi kecil keluarga',b:'Tradisi sederhana yang berulang membuat keluarga punya identitas. Bentuknya tidak harus besar, misalnya makan malam bersama setiap Jumat.',a:'Tentukan satu tradisi kecil mingguan untuk keluargamu dan tulis harinya.',p:'Tradisi apa dari masa kecilmu yang ingin kamu teruskan?'},
+ {t:'Rapat keluarga sepuluh menit',b:'Pertemuan singkat yang rutin mencegah kesalahpahaman menumpuk. Semua orang, termasuk anak yang sudah bisa bicara, punya kesempatan bersuara.',a:'Duduk 10 menit bersama keluarga: apa yang berjalan baik minggu ini, dan apa yang perlu dibantu?',m:10,p:'Apa yang paling ingin keluargamu ubah untuk minggu depan?'},
+ {t:'Visi bersama',b:'Keluarga lebih kompak ketika punya arah yang sama. Tidak perlu rencana besar, cukup satu hal yang ingin dicapai bersama.',a:'Ngobrol 10 menit dengan pasangan tentang satu hal yang ingin kalian capai bersama tahun ini.',m:10,p:'Apa yang paling kamu harapkan dari keluarga ini lima tahun lagi?'},
+ {t:'Silaturahmi singkat',b:'Kunjungan ke keluarga besar menjaga ikatan dan memperkenalkan anak pada kerabatnya. Setengah jam sudah cukup berarti.',a:'Kunjungi atau hubungi video satu anggota keluarga besar yang sudah lama tidak kamu temui.',p:'Siapa dari keluarga besarmu yang paling ingin kamu ajak bertemu?'},
+ {t:'Rumah yang tenang',b:'Rumah yang rapi tidak harus sempurna, tetapi terasa lebih ringan. Mengerjakannya bersama juga menjadi waktu berkumpul.',a:'Rapikan satu area bersama keluarga selama 10 menit, sambil memutar musik jika ingin.',m:10,p:'Bagaimana suasana rumah setelah satu area itu rapi?'}
+];
 const QA=['Apa satu hal yang kamu syukuri hari ini?','Apa yang membuatmu tersenyum hari ini?','Siapa yang membantumu hari ini, sekecil apa pun?','Apa yang paling menguras energimu hari ini?','Apa yang membuatmu merasa bangga hari ini?','Kapan kamu merasa paling tenang hari ini?','Apa yang kamu pelajari hari ini?','Apa yang ternyata lebih mudah dari perkiraanmu?','Apa yang membuatmu frustrasi, dan apa yang bisa kamu lakukan tentangnya?','Apa yang kamu nikmati hari ini, sekecil apa pun?','Momen mana dari hari ini yang ingin kamu ingat?','Apa yang kamu lakukan hari ini demi dirimu sendiri?','Apa yang dibutuhkan tubuhmu hari ini?','Kapan kamu merasa paling menjadi dirimu hari ini?','Kebaikan kecil apa yang kamu terima atau berikan hari ini?','Apa yang terasa berat hari ini, dan bagaimana kamu menghadapinya?','Apa yang ingin kamu lakukan secara berbeda dari hari ini?','Apa yang membuatmu kagum atau penasaran hari ini?','Keputusan apa hari ini yang kamu syukuri?','Apa yang membuatmu tertawa hari ini?','Apa yang sudah kamu selesaikan hari ini, walau kecil?','Apa yang kamu hindari hari ini, dan mengapa?','Bagaimana perasaanmu saat ini dalam satu kata, dan apa penyebabnya?','Apa yang sudah kamu lakukan dengan baik hari ini?','Apa yang mengganggu pikiranmu, dan apa satu hal yang bisa melepaskannya?','Apa yang kamu rindukan hari ini?','Apa yang berhasil kamu terima dengan lapang hari ini?','Dengan siapa kamu menghabiskan waktu hari ini, dan bagaimana rasanya?','Apa yang tidak sesuai harapan hari ini, dan apa yang bisa kamu pelajari?','Apa yang ingin kamu miliki lebih banyak dalam hidupmu saat ini?'];
 const QB=['Apa satu hal kecil yang ingin kamu lakukan besok?','Apa yang ingin kamu mulai besok pagi?','Apa satu hal yang ingin kamu kurangi besok?','Siapa yang ingin kamu sapa besok?','Apa yang akan membuat besok terasa berhasil?','Apa yang bisa kamu siapkan malam ini agar besok lebih mudah?','Apa yang ingin kamu lepaskan sebelum tidur?','Hal apa yang kamu nantikan besok?','Apa langkah terkecil menuju hal yang penting bagimu?','Apa yang perlu kamu istirahatkan besok?','Apa yang ingin kamu katakan pada dirimu besok pagi?','Apa satu hal yang ingin kamu tuntaskan besok?','Bagaimana kamu ingin merasa besok sore?','Apa yang ingin kamu coba besok?','Apa yang ingin kamu lindungi waktunya besok?','Kebaikan kecil apa yang bisa kamu lakukan besok?','Apa yang akan kamu lakukan jika besok terasa berat?','Kebiasaan baik apa yang ingin kamu jaga besok?','Apa yang ingin kamu tanyakan atau minta besok?','Apa yang boleh kamu tunda dulu besok?','Apa yang ingin kamu lakukan untuk tubuhmu besok?','Apa yang ingin kamu pelajari besok?','Percakapan apa yang ingin kamu lakukan besok?','Di mana kamu ingin lebih sabar besok?','Apa yang akan membuatmu bangga besok malam?','Apa yang ingin kamu nikmati besok?','Bagaimana kamu ingin memulai pagi besok?','Apa yang bisa kamu lakukan agar tidak terburu-buru besok?','Apa satu hal yang ingin kamu rapikan besok?','Apa satu kalimat harapan untuk besok?'];
 PROMPTS.push('Apa yang membuatmu merasa hidup akhir-akhir ini?','Apa yang sedang kamu tunggu, dan apa yang bisa kamu lakukan sambil menunggu?','Kebiasaan apa yang ingin kamu hentikan, dan apa penggantinya?','Hal dari masa lalu apa yang masih kamu bawa dan ingin kamu lepaskan?','Siapa yang menginspirasimu, dan apa yang bisa kamu tiru darinya?','Apa yang kamu butuhkan tetapi sulit kamu minta?','Jika kamu punya satu jam kosong hari ini, apa yang akan kamu lakukan?','Apa yang kamu lakukan dengan baik tetapi jarang kamu akui?','Apa yang membuatmu merasa cukup?','Rasa takut apa yang paling sering menghalangimu?','Apa yang ingin kamu katakan kepada dirimu lima tahun lalu?','Apa yang membuatmu bangun dengan semangat, dan apa yang tidak?','Bagaimana kamu ingin diingat oleh orang-orang terdekatmu?','Batas apa yang perlu kamu tetapkan?','Hal sederhana apa yang selalu membuatmu merasa lebih baik?','Apa yang akan kamu lakukan jika tidak takut gagal?','Apa yang kamu pelajari tentang dirimu minggu ini?','Di bagian hidup mana kamu ingin lebih hadir?','Apa yang tidak lagi cocok denganmu?','Apa satu hal yang ingin kamu rayakan?');
@@ -623,7 +658,7 @@ function renderToday(){
   <div class="top"><span class="chip" style="justify-self:start">Pilar ${FOCI[profile.focus].n} · hari ke-${dayIdx()+1}</span><h1>${greet()}</h1><p class="sub">${fdate(d)}</p></div>
   ${banner?`<div class="banner" role="status"><p>${esc(remText())}</p><button class="btn ghost" data-a="closeBanner" aria-label="Tutup pengingat">${ic('x')}</button></div>`:''}
   <article class="card idea">
-   <div class="label">${ic('bulb')}Ide hari ini · 1 menit· ${FOCI[pick(dayIdx()).from].n}</div>
+   <div class="label">${ic('bulb')}Ide hari ini · 1 menit · ${FOCI[pick(dayIdx()).from].n}</div>
    <h2>${esc(it.t)}</h2>
    <p>${esc(it.b)}</p>
   </article>
@@ -779,7 +814,7 @@ function fTick(){
 }
 
 function renderPillars(){
- app.innerHTML=`<section class="screen">${sub('Lima pilar pertumbuhan','Pertumbuhan yang seimbang menyentuh lebih dari satu sisi hidup. Ketuk satu praktik untuk menjadikannya kebiasaan.')}
+ app.innerHTML=`<section class="screen">${sub('Enam pilar pertumbuhan','Pertumbuhan yang seimbang menyentuh lebih dari satu sisi hidup. Ketuk satu praktik untuk menjadikannya kebiasaan.')}
   ${PILLARS.map(p=>`<article class="card"><div class="pil"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="${p.c}" opacity=".16"/><path d="${p.d}" fill="none" stroke="${p.c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h2>${p.k}</h2><p class="muted">${p.s}</p></div></div>
    <div class="sugg">${p.l.map(x=>{const has=habits.some(h=>h.name===x);return `<button type="button" data-sugg="${esc(x)}" ${has?'disabled':''}>${has?ic('check')+' ':''}${esc(x)}</button>`}).join('')}</div></article>`).join('')}
  </section>`;
@@ -848,7 +883,7 @@ function renderMe(){
   <article class="card set">
    <h2>Pilar utama</h2>
    <div class="seg wrap3" role="group" aria-label="Pilar">${Object.entries(FOCI).map(([k,f])=>`<button type="button" data-focus="${k}" aria-pressed="${profile.focus===k}">${f.n}</button>`).join('')}</div>
-   <p class="muted">${FOCI[profile.focus].d} Ide dari pilar ini muncul 2 dari 5 hari, sisanya bergantian dari empat pilar lain.</p>
+   <p class="muted">${FOCI[profile.focus].d} Ide dari pilar ini muncul 2 dari 5 hari, sisanya bergantian dari lima pilar lain.</p>
   </article>
   <article class="card set">
    <h2>Pengingat lembut</h2>
