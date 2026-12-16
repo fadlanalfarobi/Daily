@@ -1,0 +1,52 @@
+# Tumbuh: website pengembangan diri
+
+Aplikasi web statis satu berkas (`index.html`), berbahasa Indonesia, mobile-first. Tanpa server, tanpa build, tanpa akun.
+
+## Prinsip
+
+Tenang dan minimalis. Satu layar untuk satu aksi utama. Konten singkat yang selalu berujung pada aksi atau refleksi. Bahasa yang hangat dan tidak menghakimi. Jurnal tetap privat.
+
+## Menu
+
+Navigasi bawah: **Hari ini · Kebiasaan · Fokus · Jurnal · Lainnya**.
+
+- **Mulai (onboarding):** pilih satu fokus (Proaktif, Prioritas, atau Recharge) dan jam pengingat harian.
+- **Hari ini:** satu ide singkat, satu aksi kecil yang bisa dicentang (sebagian dilengkapi timer), dan satu pertanyaan refleksi.
+- **Kebiasaan:** centang harian, streak ringan (satu hari bolos tidak memutus streak), dan riwayat 7 hari terakhir.
+- **Fokus:** timer pomodoro 25/5/15 menit dengan hitungan sesi harian.
+- **Jurnal:** suasana hati, lalu 1 sampai 3 pertanyaan per hari (bisa ganti pertanyaan), tersimpan otomatis.
+- **Lainnya:**
+  - Review mingguan: apa yang berjalan, apa yang macet, fokus minggu depan.
+  - Target pribadi dengan pilar, tenggat, dan progres.
+  - Roda kehidupan: 8 area hidup sebagai grafik radar.
+  - Lima pilar pertumbuhan: ketuk praktik untuk menjadikannya kebiasaan.
+  - Program 30 hari yang menandai minggu tempat kamu berada.
+  - Pengaturan & data: fokus, pengingat, kunci jurnal, ekspor dan impor.
+
+## Data dan privasi
+
+- Semua data disimpan di `localStorage` peramban (kunci berawalan `tumbuh.`) dan tidak dikirim ke mana pun.
+- Jurnal dan review bisa dikunci dengan kata sandi. Isinya dienkripsi AES-GCM 256-bit (kunci dari PBKDF2-SHA-256) langsung di perangkat. Kata sandi yang lupa tidak bisa dipulihkan.
+- **Ekspor:** cadangan lengkap (.json), jurnal (.txt), dan kebiasaan (.csv). **Impor:** pulihkan dari berkas cadangan .json untuk pindah perangkat.
+
+## Pengingat
+
+Website hanya bisa menampilkan notifikasi saat sedang terbuka. Supaya pengingat tetap muncul saat website ditutup, gunakan tombol "Tambahkan ke kalender" untuk mengunduh acara kalender harian (.ics).
+
+## Cara membuka
+
+Buka `index.html` langsung di peramban, atau jalankan server lokal:
+
+```sh
+python3 -m http.server 8000
+```
+
+lalu kunjungi `http://localhost:8000`. Bisa juga dengan peramban Ladybird:
+
+```sh
+ladybird file://$PWD/index.html
+```
+
+## Hosting dengan GitHub Pages
+
+`index.html` ada di root repo, jadi bisa langsung dipublikasikan: buka Settings, Pages, pilih "Deploy from a branch", lalu branch `main` dan folder `/ (root)`. Alamatnya: `https://fadlanalfarobi.github.io/Daily/`.

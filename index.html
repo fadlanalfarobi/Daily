@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#24614a">
+<title>Tumbuh pengembangan diri</title>
+<meta name="claude:search" content="Aplikasi web pengembangan diri berbahasa Indonesia yang tenang dan mobile-first: pilih fokus Proaktif, Prioritas, atau Recharge, lalu setiap hari dapat satu ide singkat, satu aksi kecil untuk dicentang, dan satu pertanyaan refleksi. Ada pelacak kebiasaan dengan riwayat 7 hari, timer fokus, target, roda kehidupan, program 30 hari, jurnal dengan suasana hati yang tersimpan otomatis dan bisa dikunci kata sandi, review mingguan, pengingat harian, serta ekspor dan impor data. Tampilan minimalis hijau lembut seperti aplikasi habit tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f5f0,#0f1512);--card:light-dark(#ffffff,#18211c);--ink:light-dark(#16211c,#e8efe9);
+--mute:light-dark(#506159,#a9bab0);--line:light-dark(#e2e6df,#2a3730);--soft:light-dark(#eef3ee,#1e2a23);
+--pri:light-dark(#24614a,#79d3a5);--on-pri:light-dark(#ffffff,#0c1a13);--pri-soft:light-dark(#e1efe6,#1f3a2d);
+--sun:light-dark(#b7791f,#f2c46b);--sun-soft:light-dark(#fbf0db,#3a2f1a);--bad:light-dark(#b42318,#ff8a80);
+--r:20px;--ease:cubic-bezier(.2,.7,.3,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lora,Georgia,serif;font-weight:600;line-height:1.15;margin:0}
+h1{font-size:clamp(28px,7vw,34px)}
+h2{font-size:21px}
+h3{font-size:18px}
+p{margin:0}
+button,input,textarea,select{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:12px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.app{max-width:560px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.screen{display:grid;gap:16px}
+.enter .screen{animation:in .22s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.top{display:grid;gap:6px;padding:8px 4px 4px}
+.sub{color:var(--mute);font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:12px}
+.label{font-size:14px;font-weight:700;color:var(--pri);display:flex;align-items:center;gap:8px}
+.label svg{width:18px;height:18px}
+.muted{color:var(--mute);font-size:14px}
+.btn{min-height:48px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,border-color .15s,opacity .15s;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--pri)}
+.btn:active{opacity:.75}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--pri);padding:0 12px}
+.btn.danger{color:var(--bad)}
+.btn.full{width:100%}
+.btn svg{width:20px;height:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+input[type=text],input[type=password],input[type=time],input[type=date],select,textarea{width:100%;min-height:48px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);transition:border-color .15s}
+input:focus,textarea:focus{border-color:var(--pri);outline:none;box-shadow:0 0 0 3px var(--pri-soft)}
+textarea{min-height:110px;resize:vertical;line-height:1.55}
+label.f{font-weight:700;font-size:15px;display:block;margin-bottom:6px}
+.note{font-size:14px;color:var(--mute);display:flex;gap:8px;align-items:flex-start}
+.note svg{flex:none;width:18px;height:18px;margin-top:2px}
+
+/* nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+nav.tabs a{min-height:60px;display:grid;place-items:center;align-content:center;gap:2px;text-decoration:none;color:var(--mute);font-size:12px;font-weight:700;border-radius:0}
+nav.tabs a svg{width:24px;height:24px}
+nav.tabs a[aria-current=page]{color:var(--pri)}
+nav.tabs a[aria-current=page] svg{background:var(--pri-soft);border-radius:999px;padding:2px 14px;width:52px;box-sizing:border-box}
+
+/* onboarding */
+.ob{min-height:calc(100dvh - 60px);display:grid;align-content:center;gap:20px;padding-bottom:0}
+.ob svg.art{width:100%;height:auto;border-radius:var(--r);display:block}
+.choice{display:grid;gap:10px}
+.choice label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:start;padding:16px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;transition:border-color .15s,background .15s}
+.choice input{appearance:none;width:22px;height:22px;margin:2px 0 0;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center}
+.choice input:checked{border-color:var(--pri)}
+.choice input:checked::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--pri)}
+.choice label:has(input:checked){border-color:var(--pri);background:var(--pri-soft)}
+.choice b{display:block;font-size:17px}
+.choice span span{color:var(--mute);font-size:15px}
+.steps{display:flex;gap:6px}
+.steps i{height:4px;flex:1;border-radius:4px;background:var(--line)}
+.steps i.on{background:var(--pri)}
+
+/* today */
+.idea p{font-size:17px}
+.check{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;width:100%;text-align:left;padding:14px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);min-height:64px;transition:border-color .15s,background .15s}
+.check .box{width:30px;height:30px;border-radius:10px;border:2px solid var(--pri);display:grid;place-items:center;transition:background .15s}
+.check .box svg{width:20px;height:20px;opacity:0;color:var(--on-pri)}
+.check[aria-pressed=true]{background:var(--pri-soft);border-color:var(--pri)}
+.check[aria-pressed=true] .box{background:var(--pri)}
+.check[aria-pressed=true] .box svg{opacity:1}
+.check span:last-child{font-weight:700;font-size:16px}
+.timer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.timer strong{font-size:28px;font-variant-numeric:tabular-nums;min-width:4ch}
+.prog{display:flex;gap:8px;flex-wrap:wrap}
+.prog span{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--soft);color:var(--mute)}
+.prog span.ok{background:var(--pri-soft);color:var(--pri)}
+.prog svg{width:14px;height:14px}
+.banner{background:var(--sun-soft);border-radius:var(--r);padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.banner p{font-size:15px}
+.chip{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;background:var(--pri-soft);color:var(--pri);font-size:13px;font-weight:700}
+
+/* habits */
+.habit{display:grid;gap:14px}
+.hhead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.hname{font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.hmeta{font-size:14px;color:var(--mute)}
+.hmeta b{color:var(--sun)}
+.today{width:56px;height:56px;border-radius:18px;border:2px solid var(--pri);background:transparent;display:grid;place-items:center;color:var(--pri);transition:background .15s}
+.today svg{width:26px;height:26px}
+.today[aria-pressed=true]{background:var(--pri);color:var(--on-pri)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.week button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mute);padding:4px 0;line-height:1.2}
+.week button.on{background:var(--pri-soft);border-color:var(--pri);color:var(--pri)}
+.week button.now{outline:2px solid var(--sun);outline-offset:-2px}
+.sugg{display:flex;flex-wrap:wrap;gap:8px}
+.sugg button{min-height:44px;padding:0 14px;border-radius:999px;border:1px dashed var(--pri);background:transparent;color:var(--pri);font-weight:500;font-size:15px}
+
+/* journal */
+.q{display:grid;gap:8px}
+.q label{font-family:Lora,Georgia,serif;font-size:18px;font-weight:600;line-height:1.35}
+.saved{font-size:13px;color:var(--mute);min-height:1.4em}
+details{border-top:1px solid var(--line);padding-top:4px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";margin-left:auto;width:10px;height:10px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s}
+details[open]>summary::after{transform:rotate(-135deg)}
+.past{display:grid;gap:10px;padding:4px 0 8px}
+.past article{background:var(--soft);border-radius:14px;padding:12px 14px;display:grid;gap:4px}
+.past h4{margin:0;font-size:13px;color:var(--mute);font-weight:700}
+.past p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.past p b{display:block;font-size:14px}
+.lockbox{text-align:center;justify-items:center}
+.lockbox svg.big{width:48px;height:48px;color:var(--pri)}
+.err{color:var(--bad);font-size:14px;font-weight:700;min-height:1.3em}
+
+/* review */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats div{background:var(--soft);border-radius:16px;padding:14px 12px;display:grid;gap:2px}
+.stats strong{font-size:26px;font-family:Lora,Georgia,serif;line-height:1.1}
+.stats span{font-size:13px;color:var(--mute)}
+
+/* settings */
+.set{display:grid;gap:14px}
+.switch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;min-height:48px}
+.switch input{appearance:none;width:52px;height:32px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .2s;margin:0}
+.switch input::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s var(--ease)}
+.switch input:checked{background:var(--pri)}
+.switch input:checked::after{transform:translateX(20px)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--soft);padding:4px;border-radius:14px}
+.seg button{min-height:44px;border:0;border-radius:11px;background:transparent;font-weight:700;font-size:15px;color:var(--mute);line-height:1.2;padding:4px 2px}
+.seg.five{grid-template-columns:repeat(5,minmax(0,1fr))}.seg.five button{font-size:13px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--pri);box-shadow:0 1px 3px #0002}
+hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:15px;font-weight:500;z-index:20;max-width:calc(100% - 32px);box-shadow:0 6px 20px #0003}
+/* lainnya */
+.list{display:grid;padding:0}
+.list a{display:grid;grid-template-columns:44px minmax(0,1fr) 10px;gap:14px;align-items:center;padding:14px 18px;text-decoration:none;color:var(--ink);min-height:68px;border-top:1px solid var(--line);transition:background .15s}
+.list a:first-child{border-top:0}
+.list a:active{background:var(--soft)}
+.ico{width:44px;height:44px;border-radius:14px;background:var(--pri-soft);color:var(--pri);display:grid;place-items:center}
+.ico svg{width:22px;height:22px}
+.list b{display:block;font-size:16px}
+.list small{color:var(--mute);font-size:14px;display:block;line-height:1.4}
+.list a::after{content:"";width:8px;height:8px;border-right:2px solid var(--mute);border-top:2px solid var(--mute);transform:rotate(45deg)}
+.card.flush{padding:0;overflow:hidden;gap:0}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:44px;color:var(--pri);font-weight:700;text-decoration:none;justify-self:start;margin-left:-6px}
+.back svg{width:20px;height:20px}
+/* timer fokus */
+.clock{position:relative;width:min(100%,260px);margin:4px auto}
+.clock svg{display:block;width:100%;height:auto;transform:rotate(-90deg)}
+.clock div{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.clock strong{font-family:Lora,Georgia,serif;font-size:56px;font-variant-numeric:tabular-nums;line-height:1}
+.clock small{display:block;color:var(--mute);font-size:14px;margin-top:8px}
+#ring{transition:stroke-dashoffset .3s linear}
+/* pilar, target, roda, program */
+.pil{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center}
+.pil svg{width:44px;height:44px}
+.sugg button:disabled{opacity:.7;border-style:solid;cursor:default}
+.sugg button svg{width:16px;height:16px;vertical-align:-3px}
+.pct{font-family:Lora,Georgia,serif;font-size:30px;line-height:1}
+.meter{height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--pri);border-radius:999px;transition:width .3s}
+.goal.done .meter i{background:var(--sun)}
+input[type=range]{width:100%;accent-color:var(--pri);min-height:36px;margin:0}
+.late{color:var(--bad);font-weight:700}
+#radar{width:100%;max-width:420px;display:block;margin:auto}
+.sl{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 1.6em;gap:12px;align-items:center;min-height:44px}
+.sl label{font-size:15px}
+.sl output{font-weight:700;text-align:right;font-size:17px}
+.wk{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px}
+.wk .dot{width:20px;height:20px;border-radius:50%;border:3px solid var(--line);margin-top:2px}
+.wk.done .dot{border-color:var(--pri)}
+.wk.now .dot{border-color:var(--pri);background:var(--pri)}
+.wk h3{margin:2px 0 4px}
+.wk ul{margin:0;padding-left:18px;color:var(--mute);font-size:15px}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+ <symbol id="i-habit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6"/></symbol>
+ <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M8 15l2 2 4-4"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></symbol>
+ <symbol id="i-step" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19l5-5 4 4 6-8"/><path d="M15 10h5v5"/></symbol>
+ <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+ <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></symbol>
+ <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+ <symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></symbol>
+ <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+ <symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
+ <symbol id="i-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></symbol>
+ <symbol id="i-more" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></symbol>
+ <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></symbol>
+ <symbol id="i-wheel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 6l5 4-2 6H9l-2-6z"/></symbol>
+ <symbol id="i-pillar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 5H4zM4 20h16M7 10v8M12 10v8M17 10v8"/></symbol>
+ <symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4h11l-2 4 2 4H5"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+</svg>
+
+<main class="app" id="app">
+ <p class="muted">Memuat Tumbuh…</p>
+</main>
+
+<nav class="tabs" id="tabs" aria-label="Menu utama" hidden>
+ <div>
+  <a href="#hari-ini"><svg aria-hidden="true"><use href="#i-sun"/></svg>Hari ini</a>
+  <a href="#kebiasaan"><svg aria-hidden="true"><use href="#i-habit"/></svg>Kebiasaan</a>
+  <a href="#fokus"><svg aria-hidden="true"><use href="#i-timer"/></svg>Fokus</a>
+  <a href="#jurnal"><svg aria-hidden="true"><use href="#i-book"/></svg>Jurnal</a>
+  <a href="#lainnya"><svg aria-hidden="true"><use href="#i-more"/></svg>Lainnya</a>
+ </div>
+</nav>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+
+<script>
+{
+/* ---------- utilitas ---------- */
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=(n,c='')=>`<svg class="${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Penyimpanan peramban penuh atau diblokir.')}};
+const drop=k=>{try{localStorage.removeItem(k)}catch(e){}};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const td=()=>ymd(new Date());
+const daysBetween=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const monday=s=>{const d=pd(s);return ymd(add(d,-((d.getDay()+6)%7)))};
+const fdate=(s,o)=>pd(s).toLocaleDateString('id-ID',o||{weekday:'long',day:'numeric',month:'long'});
+const hm=t=>new Date(t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+const uid=()=>Math.random().toString(36).slice(2,10);
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3200)}
+
+/* ---------- konten ---------- */
+const FOCI={
+ proaktif:{n:'Proaktif',d:'Mengambil kendali atas respons dan pilihanmu.'},
+ prioritas:{n:'Prioritas',d:'Mendahulukan yang penting, bukan sekadar yang mendesak.'},
+ recharge:{n:'Recharge',d:'Mengisi ulang energi tubuh, pikiran, dan hati.'}
+};
+const IDEAS={
+ proaktif:[
+  {t:'Jeda di antara kejadian dan respons',b:'Di antara apa yang terjadi dan apa yang kamu lakukan, selalu ada jeda kecil. Di jeda itulah kamu bisa memilih, bukan sekadar bereaksi.',a:'Saat ada yang memancing emosi hari ini, tarik tiga napas sebelum menjawab.',p:'Kapan hari ini kamu berhasil memilih respons, bukan sekadar bereaksi?'},
+  {t:'Lingkaran kendali',b:'Banyak hal mengisi pikiran, tetapi hanya sebagian yang bisa kita ubah. Energi untuk hal di luar kendali jarang menghasilkan apa-apa.',a:'Tulis satu kekhawatiran, lalu satu langkah kecil yang masih ada dalam kendalimu.',p:'Apa yang sedang kamu khawatirkan, dan bagian mana yang benar-benar bisa kamu pengaruhi?'},
+  {t:'Bahasa yang memberdayakan',b:'Kalimat "aku harus" sering terasa seperti beban dari luar. Mengubahnya menjadi "aku memilih" mengingatkan bahwa kamu tetap punya peran.',a:'Ganti satu kalimat "aku harus" hari ini menjadi "aku memilih".',p:'Kalimat apa yang sering kamu ucapkan pada dirimu sendiri? Apakah kalimat itu membantu?'},
+  {t:'Janji kecil pada diri sendiri',b:'Rasa percaya diri tumbuh dari janji yang ditepati, termasuk janji pada diri sendiri. Mulailah dari janji yang sangat kecil agar mudah ditepati.',a:'Buat satu janji kecil untuk hari ini, lalu tepati sebelum malam.',p:'Janji apa yang kamu tepati hari ini? Bagaimana rasanya?'},
+  {t:'Mulai tanpa menunggu',b:'Menunggu waktu yang tepat sering membuat kita tidak pernah mulai. Langkah pertama tidak harus sempurna, cukup nyata.',a:'Kerjakan lima menit pertama dari hal yang sudah lama kamu tunda.',m:5,p:'Apa yang selama ini kamu tunggu untuk dimulai? Apa yang membuatmu ragu?'},
+  {t:'Fokus pada langkah berikutnya',b:'Saat masalah muncul, mudah untuk sibuk mencari siapa yang salah. Pertanyaan "apa langkah berikutnya?" biasanya lebih menolong.',a:'Untuk satu masalah hari ini, tanyakan "apa langkah kecil berikutnya?" lalu lakukan.',p:'Masalah apa yang muncul hari ini, dan langkah apa yang kamu ambil?'},
+  {t:'Memaafkan diri, lalu melanjutkan',b:'Proaktif bukan berarti tidak pernah keliru. Artinya mengakui, belajar, lalu memilih langkah berikutnya tanpa terlalu lama menyalahkan diri.',a:'Tulis satu kekeliruan minggu ini dan satu pelajaran darinya.',p:'Apa yang ingin kamu maafkan dari dirimu minggu ini?'}
+ ],
+ prioritas:[
+  {t:'Penting atau mendesak?',b:'Hal mendesak meminta perhatian dengan keras, hal penting sering diam. Hari yang terasa sibuk belum tentu hari yang bermakna.',a:'Pilih satu tugas penting yang tidak mendesak, kerjakan selama 25 menit.',m:25,p:'Apa yang terasa paling mendesak hari ini? Apakah itu juga yang paling penting?'},
+  {t:'Satu tugas utama',b:'Daftar tugas yang panjang mudah membuat kewalahan. Menentukan satu tugas utama memberi arah yang jelas untuk hari ini.',a:'Tentukan satu tugas utama hari ini dan selesaikan sebelum yang lain.',p:'Apa satu hal yang, jika selesai, membuat harimu terasa berarti?'},
+  {t:'Berkata tidak dengan baik',b:'Setiap "ya" untuk satu hal berarti "tidak" untuk hal lain. Menolak dengan sopan adalah cara menjaga waktu untuk yang penting.',a:'Tolak atau tunda satu permintaan yang tidak sejalan dengan prioritasmu.',p:'Apa yang sulit kamu tolak? Apa yang kamu korbankan karenanya?'},
+  {t:'Beri tempat di jadwal',b:'Pekerjaan penting butuh tempat di jadwal, bukan hanya di niat. Menyisihkan satu blok waktu membuatnya lebih mungkin terjadi.',a:'Sisihkan 25 menit tanpa gangguan, lalu mulai timernya.',m:25,p:'Kapan waktu paling jernih dalam harimu? Untuk apa kamu memakainya?'},
+  {t:'Rencanakan besok malam ini',b:'Lima menit merencanakan di malam hari membuat pagi lebih tenang. Kamu bangun dengan arah, bukan dengan kebingungan.',a:'Sebelum tidur, tulis tiga hal yang ingin kamu kerjakan besok.',p:'Apa yang ingin kamu selesaikan besok, dan apa yang bisa menghalanginya?'},
+  {t:'Kumpulkan tugas kecil',b:'Membalas pesan sepanjang hari memecah perhatian. Mengerjakannya sekaligus dalam satu waktu menghemat energi.',a:'Kumpulkan pesan dan email, balas sekaligus dalam satu sesi 15 menit.',m:15,p:'Apa yang paling sering memecah fokusmu hari ini?'},
+  {t:'Hal besar lebih dulu',b:'Jika wadah diisi pasir lebih dulu, batu besar tidak akan muat. Tentukan hal besar minggu ini sebelum jadwal penuh oleh hal kecil.',a:'Tentukan dua hal besar untuk minggu depan dan beri tempat di jadwal.',p:'Apa dua hal terpenting untukmu minggu depan?'}
+ ],
+ recharge:[
+  {t:'Tidur adalah fondasi',b:'Fokus, suasana hati, dan kesabaran sangat dipengaruhi tidur. Memperbaiki tidur sering menjadi langkah pertama yang paling terasa.',a:'Tentukan jam tidur malam ini dan mulai bersiap 30 menit sebelumnya.',p:'Bagaimana kualitas tidurmu belakangan ini? Apa yang memengaruhinya?'},
+  {t:'Bergerak sebentar',b:'Tidak perlu olahraga berat untuk merasa lebih segar. Gerakan ringan beberapa menit sudah membantu tubuh dan pikiran.',a:'Jalan kaki atau lakukan peregangan selama 10 menit.',m:10,p:'Bagaimana tubuhmu terasa setelah bergerak hari ini?'},
+  {t:'Jeda dari layar',b:'Layar membuat pikiran terus menerima informasi. Jeda singkat tanpa layar memberi ruang untuk bernapas.',a:'Letakkan ponsel di ruangan lain selama 30 menit.',m:30,p:'Apa yang kamu perhatikan saat jauh dari layar?'},
+  {t:'Terhubung dengan orang lain',b:'Percakapan yang tulus bisa mengisi energi lebih dari yang kita kira. Hubungan baik dirawat lewat hal-hal kecil.',a:'Kirim pesan hangat untuk satu orang yang kamu sayangi.',p:'Siapa yang membuatmu merasa lebih ringan setelah berbicara dengannya?'},
+  {t:'Belajar sedikit',b:'Mengasah diri juga bagian dari mengisi ulang. Belajar sedikit setiap hari menjaga pikiran tetap segar.',a:'Pelajari satu hal baru selama 15 menit: artikel, video, atau latihan.',m:15,p:'Apa yang kamu pelajari hari ini, dan bagaimana kamu bisa memakainya?'},
+  {t:'Napas yang menenangkan',b:'Saat tegang, napas cenderung pendek. Menghembuskan napas lebih panjang daripada menarik napas membantu tubuh lebih tenang.',a:'Lakukan dua menit napas pelan: tarik dalam 4 hitungan, hembuskan dalam 6 hitungan.',m:2,p:'Apa yang membuatmu tegang hari ini, dan apa yang membantumu tenang?'},
+  {t:'Syukur yang spesifik',b:'Mensyukuri hal yang spesifik terasa lebih nyata daripada yang umum. Hal kecil pun layak diperhatikan.',a:'Tulis tiga hal spesifik yang kamu syukuri hari ini.',p:'Hal kecil apa yang membuatmu tersenyum hari ini?'}
+ ]
+};
+const EXTRA_Q=['Apa satu hal yang kamu syukuri hari ini?','Apa satu hal kecil yang ingin kamu lakukan besok?'];
+const REVIEW_Q=['Apa yang berjalan baik minggu ini?','Apa yang macet atau terasa berat?','Apa fokusmu untuk minggu depan?'];
+const SUGG={
+ proaktif:['Jeda tiga napas sebelum merespons','Tulis satu hal yang bisa kukendalikan','Tepati satu janji kecil'],
+ prioritas:['Tentukan satu tugas utama di pagi hari','Fokus 25 menit tanpa ponsel','Rencanakan besok sebelum tidur'],
+ recharge:['Jalan kaki 10 menit','Tidur sebelum pukul 23.00','Tanpa layar 30 menit sebelum tidur']
+};
+
+const PROMPTS=['Apa satu hal kecil yang berjalan baik hari ini, dan apa peranmu di dalamnya?','Apa yang menguras energimu hari ini? Apa yang bisa kamu ubah besok?','Kebiasaan apa yang paling ingin kamu jaga minggu ini, dan mengapa?','Apa yang kamu pelajari dari sebuah kesalahan baru-baru ini?','Siapa yang ingin kamu ucapkan terima kasih, dan untuk apa?','Jika besok berjalan sempurna, seperti apa paginya?','Apa yang sedang kamu hindari? Apa langkah terkecil untuk menghadapinya?','Kapan terakhir kali kamu merasa benar-benar fokus? Apa yang membuatnya mungkin?','Apa satu hal yang bisa kamu lepaskan agar hidup terasa lebih ringan?','Nilai apa yang paling penting bagimu, dan apakah harimu mencerminkannya?'];
+const MOODS=['Berat','Kurang','Biasa','Baik','Sangat baik'];
+const PILLARS=[
+ {k:'Pikiran',s:'Fokus, belajar, dan cara berpikir.',c:'#2f8a5f',d:'M22 6a10 10 0 0 0-6 18v6h12v-6a10 10 0 0 0-6-18z',l:['Membaca 20 menit sehari','Menulis tiga hal yang disyukuri','Jeda layar 1 jam sebelum tidur']},
+ {k:'Tubuh',s:'Tidur, gerak, dan makan.',c:'#d9782f',d:'M22 36s-13-8-13-17a7 7 0 0 1 13-4 7 7 0 0 1 13 4c0 9-13 17-13 17z',l:['Jalan kaki 7.000 langkah','Tidur 7 sampai 8 jam','Air putih sebelum kopi']},
+ {k:'Keterampilan',s:'Kemampuan yang ingin kamu asah.',c:'#3a74d0',d:'M8 30l10-10 6 6 12-14M28 12h8v8',l:['Latihan terarah 30 menit','Satu proyek kecil per bulan','Minta umpan balik tiap minggu']},
+ {k:'Relasi',s:'Keluarga, teman, dan komunitas.',c:'#c2417a',d:'M15 20a6 6 0 1 0 0-.1M29 20a6 6 0 1 0 0-.1M6 36c1-6 5-9 9-9s8 3 9 9M20 36c1-6 5-9 9-9s8 3 9 9',l:['Hubungi satu teman lama','Makan tanpa ponsel','Dengarkan tanpa menyela']},
+ {k:'Keuangan',s:'Rasa aman dan kebiasaan mengelola uang.',c:'#b88a12',d:'M8 14h28v18H8zM8 20h28M28 26h4',l:['Catat pengeluaran harian','Sisihkan dulu, belanja kemudian','Bangun dana darurat sedikit demi sedikit']}
+];
+const AREAS=['Karier','Keuangan','Kesehatan','Keluarga','Pertemanan','Pengembangan diri','Rekreasi','Lingkungan'];
+const WEEKS=[
+ {w:'Hari 1 sampai 7',t:'Kenali titik awal',l:['Isi roda kehidupan dengan jujur','Pilih satu kebiasaan yang butuh kurang dari 2 menit','Tulis refleksi singkat setiap malam']},
+ {w:'Hari 8 sampai 14',t:'Bangun ritme',l:['Lakukan kebiasaan di jam yang sama','Tambahkan satu sesi fokus 25 menit per hari','Siapkan lingkungan: kurangi godaan']},
+ {w:'Hari 15 sampai 21',t:'Tetapkan arah',l:['Tulis satu target 90 hari yang terukur','Pecah menjadi langkah mingguan','Cari satu teman untuk saling mengingatkan']},
+ {w:'Hari 22 sampai 30',t:'Evaluasi dan naik level',l:['Isi ulang roda kehidupan, bandingkan','Pertahankan yang berhasil, lepaskan yang tidak','Tambah satu kebiasaan baru dari pilar lain']}
+];
+const MORE=[['review','cal','Review mingguan','Apa yang berjalan, apa yang macet, fokus minggu depan'],['target','target','Target pribadi','Target terukur dengan tenggat dan progres'],['roda','wheel','Roda kehidupan','Nilai 8 area hidup dalam satu grafik'],['pilar','pillar','Lima pilar pertumbuhan','Praktik kecil untuk pikiran, tubuh, dan lainnya'],['program','flag','Program 30 hari','Satu langkah per minggu untuk memulai'],['saya','gear','Pengaturan & data','Fokus, pengingat, privasi, ekspor dan impor']];
+const FM=[{k:'Fokus',m:25},{k:'Istirahat',m:5},{k:'Istirahat panjang',m:15}];
+
+/* ---------- data ---------- */
+const K={profile:'tumbuh.profile.v1',remind:'tumbuh.remind.v1',habits:'tumbuh.habits.v1',daily:'tumbuh.daily.v1',priv:'tumbuh.private.v1',lock:'tumbuh.private.lock'};
+let profile=load(K.profile,null);
+let R=load(K.remind,{on:false,time:'20:00',last:''});
+let habits=load(K.habits,[]);if(!Array.isArray(habits))habits=[];
+let daily=load(K.daily,{});
+let goals=load('tumbuh.goals.v1',[]);if(!Array.isArray(goals))goals=[];
+const saveG=()=>save('tumbuh.goals.v1',goals);
+let wheel=load('tumbuh.wheel.v1',null);let wheelSample=!Array.isArray(wheel)||wheel.length!==8;if(wheelSample)wheel=[7,5,6,8,5,6,4,7];
+let fc=load('tumbuh.focus.v1',{date:'',count:0});
+function fcount(){if(!fc||fc.date!==td())fc={date:td(),count:0};return fc.count}
+let F={mode:0,left:1500,end:0,run:false,int:null,msg:''};
+let P=null,KEY=null,SALT=null;
+const lockRec=()=>load(K.lock,null);
+const locked=()=>!!lockRec()&&!KEY;
+
+function initPriv(){
+ if(lockRec()){P=null;return}
+ P=load(K.priv,null)||{journal:{},reviews:{}};
+ P.journal||={};P.reviews||={};
+ const old=load('tumbuh.journal.v1',null);
+ if(Array.isArray(old)){
+  for(const e of old){if(e.sample||!e.text)continue;const d=ymd(new Date(e.at));const j=P.journal[d]||={q:[],a:[],n:0,t:e.at};(j.old||=[]).push({q:e.prompt||'',a:e.text})}
+  const draft=load('tumbuh.journal.draft','');
+  if(draft&&draft.trim()){const j=P.journal[td()]||={q:[],a:[],n:0,t:Date.now()};(j.old||=[]).push({q:'Draf tersimpan',a:draft})}
+  save(K.priv,P);drop('tumbuh.journal.v1');drop('tumbuh.journal.draft');
+ }
+}
+initPriv();
+
+/* enkripsi jurnal (opsional) */
+const CRYPTO=!!(window.crypto&&crypto.subtle&&window.TextEncoder);
+const te=new TextEncoder(),tdc=new TextDecoder();
+const b64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(pw,salt){const base=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},KEY,te.encode(JSON.stringify(P)));save(K.lock,{v:1,salt:b64(SALT),iv:b64(iv),ct:b64(ct)})}
+async function unlock(pw){const rec=lockRec();const salt=ub64(rec.salt);const k=await derive(pw,salt);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(rec.iv)},k,ub64(rec.ct));P=JSON.parse(tdc.decode(pt));P.journal||={};P.reviews||={};KEY=k;SALT=salt}
+
+let privT,privPending=null;
+function savePriv(){privPending=true;clearTimeout(privT);privT=setTimeout(flushPriv,500)}
+async function flushPriv(){
+ clearTimeout(privT);if(!privPending||!P)return;privPending=false;
+ if(lockRec()){if(KEY)await seal()}else save(K.priv,P);
+ const s=document.querySelector('[data-saved]');if(s)s.textContent=`Tersimpan otomatis pukul ${hm(Date.now())}`;
+}
+window.addEventListener('pagehide',()=>{if(privPending&&P&&!lockRec())save(K.priv,P)});
+
+/* ---------- logika ---------- */
+const dayIdx=()=>Math.max(0,daysBetween(profile.start,td()));
+const idea=()=>IDEAS[profile.focus][dayIdx()%7];
+const hasJ=d=>{const j=P&&P.journal[d];return !!j&&((j.a||[]).some(x=>x&&x.trim())||!!(j.old&&j.old.length))};
+function streak(h){const s=new Set(h.done);let d=new Date();if(!s.has(ymd(d)))d=add(d,-1);let n=0,miss=0;for(let i=0;i<730;i++){if(s.has(ymd(d))){n++;miss=0}else if(++miss>1)break;d=add(d,-1)}return n}
+const last7=()=>[...Array(7)].map((_,i)=>ymd(add(new Date(),i-6)));
+const saveH=()=>save(K.habits,habits);
+const saveD=()=>save(K.daily,daily);
+const greet=()=>{const h=new Date().getHours();return h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam'};
+
+/* ---------- timer aksi ---------- */
+let T={left:0,total:0,end:0,run:false,int:null,day:''};
+function tickTimer(){T.left=Math.max(0,Math.round((T.end-Date.now())/1000));if(T.left===0){stopTimer();T.done=true;toast('Waktu selesai. Centang aksinya jika sudah dilakukan.')}paintTimer()}
+function stopTimer(){clearInterval(T.int);T.int=null;T.run=false}
+function paintTimer(){const el=$('#timerBox');if(!el)return;const m=Math.floor(T.left/60),s=T.left%60;el.querySelector('strong').textContent=`${pad(m)}:${pad(s)}`;const b=el.querySelector('[data-t=toggle]');b.innerHTML=T.run?`${ic('pause')}Jeda`:`${ic('play')}${T.left<T.total?'Lanjut':'Mulai'}`}
+
+/* ---------- layar ---------- */
+let obStep=1,obFocus='proaktif',habitEdit=false,habitAdd=false;
+const RT={'hari-ini':[renderToday,'Hari ini'],kebiasaan:[renderHabits,'Kebiasaan'],fokus:[renderFocus,'Timer fokus'],jurnal:[renderJournal,'Jurnal'],lainnya:[renderMore,'Lainnya'],review:[renderReview,'Review mingguan'],target:[renderTarget,'Target pribadi'],roda:[renderWheel,'Roda kehidupan'],pilar:[renderPillars,'Lima pilar'],program:[renderProgram,'Program 30 hari'],saya:[renderMe,'Pengaturan & data']};
+const SUBR=['review','target','roda','pilar','program','saya'];
+const curRoute=()=>{const r=location.hash.slice(1);return RT[r]?r:'hari-ini'};
+function refresh(){if(profile)RT[curRoute()][0]()}
+function route(){
+ if(!profile){$('#tabs').hidden=true;renderOnboarding();return}
+ $('#tabs').hidden=false;
+ const r=curRoute(),tab=SUBR.includes(r)?'lainnya':r;
+ document.querySelectorAll('nav.tabs a').forEach(a=>a.getAttribute('href')==='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ app.classList.add('enter');RT[r][0]();window.scrollTo(0,0);requestAnimationFrame(()=>setTimeout(()=>app.classList.remove('enter'),260));
+ document.title=`${RT[r][1]} · Tumbuh`;
+}
+
+const ART=`<svg class="art" viewBox="0 0 520 220" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7a5c"/><stop offset="1" stop-color="#f6d08a"/></linearGradient></defs><rect width="520" height="220" fill="url(#sk)"/><circle cx="380" cy="120" r="40" fill="#ffd77a"/><path d="M0 150C90 110 170 112 260 135S420 120 520 110V220H0Z" fill="#7db893"/><path d="M0 175C120 150 200 140 300 100c50-20 90-18 130 0 40 18 70 40 90 50V220H0Z" fill="#24614a"/><path d="M40 220c60-20 150-25 140-55-8-25 80-28 120-60 18-14 45-22 70-25" stroke="#f3e2b8" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M372 80V42" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M373 43l26 8-26 9z" fill="#e2683f"/></svg>`;
+
+function renderOnboarding(){
+ if(obStep===1){
+  app.innerHTML=`<section class="screen ob">
+   ${ART}
+   <div class="steps" aria-label="Langkah 1 dari 2"><i class="on"></i><i></i></div>
+   <div class="top"><h1>Mulai dari satu fokus</h1><p class="sub">Pilih satu yang paling kamu butuhkan sekarang. Kamu bisa menggantinya kapan saja.</p></div>
+   <fieldset class="choice" style="border:0;padding:0;margin:0"><legend class="muted" style="margin-bottom:8px">Fokus awal</legend>
+   ${Object.entries(FOCI).map(([k,f])=>`<label><input type="radio" name="focus" value="${k}" ${k===obFocus?'checked':''}><span><b>${f.n}</b><span>${f.d}</span></span></label>`).join('')}
+   </fieldset>
+   <button class="btn pri full" id="obNext" type="button">Lanjut</button>
+  </section>`;
+  app.querySelectorAll('input[name=focus]').forEach(i=>i.addEventListener('change',e=>obFocus=e.target.value));
+  $('#obNext').addEventListener('click',()=>{obStep=2;renderOnboarding()});
+ }else{
+  app.innerHTML=`<section class="screen ob">
+   <div class="steps" aria-label="Langkah 2 dari 2"><i class="on"></i><i class="on"></i></div>
+   <div class="top"><h1>Kapan waktu yang pas untuk jeda sejenak?</h1><p class="sub">Satu pengingat lembut per hari. Bisa dimatikan kapan saja.</p></div>
+   <div class="card">
+    <div><label class="f" for="obTime">Jam pengingat harian</label><input type="time" id="obTime" value="${esc(R.time)}"></div>
+    <label class="switch"><span>Aktifkan pengingat</span><input type="checkbox" role="switch" id="obOn" checked></label>
+    <p class="note">${ic('shield')}<span>Tanpa akun. Semua catatanmu hanya tersimpan di perangkat ini.</span></p>
+   </div>
+   <button class="btn pri full" id="obDone" type="button">Mulai</button>
+   <button class="btn ghost" id="obBack" type="button">Kembali</button>
+  </section>`;
+  $('#obBack').addEventListener('click',()=>{obStep=1;renderOnboarding()});
+  $('#obDone').addEventListener('click',async()=>{
+   profile={focus:obFocus,start:td()};save(K.profile,profile);
+   R={on:$('#obOn').checked,time:$('#obTime').value||'20:00',last:td()};save(K.remind,R);
+   if(R.on)await askPermission();
+   schedule();location.hash='#hari-ini';route();
+  });
+ }
+}
+
+function renderToday(){
+ const d=td(),it=idea(),dd=daily[d]||{};
+ const hDone=habits.filter(h=>h.done.includes(d)).length;
+ const jDone=!locked()&&hasJ(d);
+ const banner=R.on&&R.last!==d&&new Date().toTimeString().slice(0,5)>=R.time&&!dd.act;
+ if(banner){R.last=d;save(K.remind,R)}
+ const dow=new Date().getDay();
+ const wk=monday(d);
+ const needReview=(dow===0||dow===6)&&!locked()&&P&&!(P.reviews[wk]&&P.reviews[wk].a.some(x=>x&&x.trim()));
+ if(T.day!==d){stopTimer();T={left:(it.m||0)*60,total:(it.m||0)*60,end:0,run:false,int:null,day:d}}
+ app.innerHTML=`<section class="screen">
+  <div class="top"><span class="chip" style="justify-self:start">Fokus ${FOCI[profile.focus].n} · hari ke-${dayIdx()+1}</span><h1>${greet()}</h1><p class="sub">${fdate(d)}</p></div>
+  ${banner?`<div class="banner" role="status"><p>Pengingat lembut: ada satu aksi kecil menunggumu. Tidak apa-apa kalau hari ini hanya sedikit.</p><button class="btn ghost" data-a="closeBanner" aria-label="Tutup pengingat">${ic('x')}</button></div>`:''}
+  <article class="card idea">
+   <div class="label">${ic('bulb')}Ide hari ini · 1 menit</div>
+   <h2>${esc(it.t)}</h2>
+   <p>${esc(it.b)}</p>
+  </article>
+  <article class="card">
+   <div class="label">${ic('step')}Aksi kecil</div>
+   <button class="check" type="button" data-a="act" aria-pressed="${!!dd.act}"><span class="box">${ic('check')}</span><span>${esc(it.a)}</span></button>
+   ${it.m?`<div class="timer" id="timerBox"><strong>00:00</strong><button class="btn" type="button" data-t="toggle"></button>${T.left<T.total?`<button class="btn ghost" type="button" data-t="reset">Ulang</button>`:''}</div>`:''}
+   <p class="muted" id="actMsg">${dd.act?'Selesai. Langkah kecil tetap langkah.':'Centang setelah kamu melakukannya.'}</p>
+  </article>
+  <article class="card">
+   <div class="label">${ic('pen')}Refleksi singkat</div>
+   <p style="font-family:Lora,Georgia,serif;font-size:19px;font-weight:600;line-height:1.35">${esc(it.p)}</p>
+   <a class="btn" href="#jurnal">${locked()?ic('lock')+'Buka jurnal':jDone?'Lanjutkan menulis':'Tulis jawabanmu'}</a>
+  </article>
+  <div class="prog" aria-label="Ringkasan hari ini">
+   <span class="${dd.act?'ok':''}">${dd.act?ic('check'):''}Aksi kecil</span>
+   <span class="${jDone?'ok':''}">${jDone?ic('check'):''}Refleksi</span>
+   ${habits.length?`<span class="${hDone===habits.length?'ok':''}">${hDone===habits.length?ic('check'):''}Kebiasaan ${hDone}/${habits.length}</span>`:''}
+   ${fcount()?`<span class="ok">${ic('timer')}Fokus ${fcount()} sesi</span>`:''}
+  </div>
+  ${needReview?`<a class="btn ghost" href="#review" style="justify-self:start">${ic('cal')}Waktunya review mingguan</a>`:''}
+ </section>`;
+ if(it.m)paintTimer();
+}
+
+function renderHabits(){
+ const days=last7(),d=td();
+ const wd=s=>pd(s).toLocaleDateString('id-ID',{weekday:'short'}).slice(0,3);
+ app.innerHTML=`<section class="screen">
+  <div class="top"><div class="row between"><h1>Kebiasaan</h1>${habits.length?`<button class="btn ghost" type="button" data-a="edit">${habitEdit?'Selesai':'Ubah'}</button>`:''}</div>
+  <p class="sub">Centang yang sudah kamu lakukan hari ini. Satu hari bolos tidak memutus streak.</p></div>
+  ${habits.map(h=>{const s=new Set(h.done),n=days.filter(x=>s.has(x)).length,st=streak(h);return `<article class="card habit">
+   <div class="hhead"><div><div class="hname">${esc(h.name)}</div><div class="hmeta">${st?`<b>${st} hari</b> beruntun · `:''}${n} dari 7 hari terakhir</div></div>
+   ${habitEdit?`<button class="btn danger" type="button" data-rm="${esc(h.id)}" aria-label="Hapus ${esc(h.name)}">Hapus</button>`:`<button class="today" type="button" data-h="${esc(h.id)}" data-d="${d}" aria-pressed="${s.has(d)}" aria-label="${esc(h.name)} hari ini">${ic('check')}</button>`}</div>
+   <div class="week" role="group" aria-label="Riwayat 7 hari ${esc(h.name)}">${days.map(x=>`<button type="button" class="${s.has(x)?'on':''} ${x===d?'now':''}" data-h="${esc(h.id)}" data-d="${x}" aria-pressed="${s.has(x)}" aria-label="${esc(h.name)}, ${fdate(x)}">${wd(x)}<br>${pd(x).getDate()}</button>`).join('')}</div>
+  </article>`}).join('')}
+  ${!habits.length?`<article class="card"><h2>Mulai dengan satu kebiasaan</h2><p class="muted">Pilih yang paling ringan. Kebiasaan kecil yang konsisten lebih kuat daripada target besar.</p></article>`:''}
+  ${habits.length<5?`<article class="card">
+   ${habitAdd||!habits.length?`<form id="hForm" class="set"><div><label class="f" for="hName">Kebiasaan baru</label><input type="text" id="hName" maxlength="60" placeholder="Misalnya: minum segelas air setelah bangun" autocomplete="off"></div>
+    <div class="sugg">${SUGG[profile.focus].filter(x=>!habits.some(h=>h.name===x)).map(x=>`<button type="button" data-sugg="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+    <button class="btn pri" type="submit">Tambah</button></form>`:`<button class="btn full" type="button" data-a="add">Tambah kebiasaan</button>`}
+  </article>`:`<p class="muted">Lima kebiasaan sudah cukup banyak. Jaga yang ada dulu.</p>`}
+ </section>`;
+ const f=$('#hForm');
+ if(f)f.addEventListener('submit',e=>{e.preventDefault();addHabit($('#hName').value)});
+}
+function addHabit(v){v=(v||'').trim();if(!v)return;if(habits.length>=5){toast('Sudah ada lima kebiasaan. Jaga yang ada dulu.');return}if(habits.some(h=>h.name===v)){toast('Kebiasaan ini sudah ada.');return}habits.push({id:uid(),name:v.slice(0,60),done:[]});saveH();habitAdd=false;refresh();toast('Kebiasaan ditambahkan.')}
+
+function lockScreen(title){
+ return `<section class="screen"><div class="top">${title==='Jurnal'?'':`<a class="back" href="#lainnya">${ic('left')}Lainnya</a>`}<h1>${title}</h1></div>
+ <form class="card lockbox" id="unlockForm">${ic('lock','big')}<h2>Jurnalmu terkunci</h2><p class="muted">Masukkan kata sandi jurnal untuk membuka. Kata sandi tidak disimpan di mana pun.</p>
+ <div style="width:100%;text-align:left"><label class="f" for="pw">Kata sandi</label><input type="password" id="pw" autocomplete="current-password"></div>
+ <p class="err" id="pwErr" role="alert"></p><button class="btn pri full" type="submit">Buka</button></form></section>`;
+}
+function bindUnlock(){
+ $('#unlockForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;b.textContent='Membuka…';
+  try{await unlock($('#pw').value);route()}catch(err){$('#pwErr').textContent='Kata sandi tidak cocok. Coba lagi.';b.disabled=false;b.textContent='Buka'}});
+ setTimeout(()=>$('#pw')&&$('#pw').focus(),50);
+}
+
+function renderJournal(){
+ if(locked()){app.innerHTML=lockScreen('Jurnal');bindUnlock();return}
+ const d=td(),it=idea();
+ const j=P.journal[d]||{q:[it.p,...EXTRA_Q],a:['','',''],n:1,t:0};
+ if(!j.q||j.q.length<3)j.q=[it.p,...EXTRA_Q];
+ j.a||=['','',''];j.n=Math.max(1,j.n||1);
+ const pastDays=Object.keys(P.journal).filter(x=>x!==d&&hasJ(x)).sort().reverse();
+ app.innerHTML=`<section class="screen">
+  <div class="top"><h1>Jurnal</h1><p class="sub">${fdate(d)} · tulis singkat saja, tidak perlu rapi.</p></div>
+  <form class="card" id="jForm" onsubmit="return false">
+   <div><p style="font-weight:700;font-size:15px;margin-bottom:8px">Suasana hati hari ini</p><div class="seg five" role="group" aria-label="Suasana hati">${MOODS.map((m,i)=>`<button type="button" data-mood="${i}" aria-pressed="${j.mood===i}">${m}</button>`).join('')}</div></div>
+   ${j.q.slice(0,j.n).map((q,i)=>`<div class="q"><label for="ja${i}">${esc(q)}</label><textarea id="ja${i}" data-i="${i}" placeholder="Tulis di sini…">${esc(j.a[i]||'')}</textarea></div>`).join('')}
+   ${(j.a[0]||'').trim()?'':`<button class="btn ghost" type="button" data-a="nextQ" style="justify-self:start">Pertanyaan lain</button>`}
+   <div class="row between"><span class="saved" data-saved aria-live="polite">${j.t?`Tersimpan otomatis pukul ${hm(j.t)}`:'Tersimpan otomatis saat kamu mengetik'}</span>
+   ${j.n<3?`<button class="btn ghost" type="button" data-a="moreQ">Tambah pertanyaan</button>`:''}</div>
+  </form>
+  ${j.old&&j.old.length?`<article class="card"><div class="label">Catatan sebelumnya hari ini</div><div class="past">${j.old.map(o=>`<p><b>${esc(o.q)}</b>${esc(o.a)}</p>`).join('')}</div></article>`:''}
+  <p class="note">${ic('shield')}<span>Jurnal hanya tersimpan di peramban perangkat ini dan tidak dikirim ke mana pun. ${lockRec()?'Jurnal dikunci dengan kata sandi.':'Kamu bisa menguncinya dengan kata sandi di Lainnya, Pengaturan &amp; data.'}</span></p>
+  ${pastDays.length?`<details><summary>Riwayat jurnal (${pastDays.length} hari)</summary><div class="past">${pastDays.slice(0,30).map(x=>{const e=P.journal[x];return `<article><h4>${fdate(x,{weekday:'long',day:'numeric',month:'short',year:'numeric'})}${e.mood!=null&&MOODS[e.mood]?' · '+MOODS[e.mood]:''}</h4>${(e.q||[]).map((q,i)=>e.a&&e.a[i]&&e.a[i].trim()?`<p><b>${esc(q)}</b>${esc(e.a[i])}</p>`:'').join('')}${(e.old||[]).map(o=>`<p><b>${esc(o.q)}</b>${esc(o.a)}</p>`).join('')}</article>`}).join('')}</div></details>`:''}
+ </section>`;
+ $('#jForm').addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;
+  const cur=P.journal[d]||(P.journal[d]=j);cur.q=j.q;cur.a=cur.a||['','',''];cur.a[i]=e.target.value;cur.n=j.n;cur.t=Date.now();
+  $('[data-saved]').textContent='Menyimpan…';savePriv()});
+}
+
+function renderReview(){
+ if(locked()){app.innerHTML=lockScreen('Review mingguan');bindUnlock();return}
+ const d=td(),wk=monday(d),n=daysBetween(wk,d)+1;
+ const days=[...Array(n)].map((_,i)=>ymd(add(pd(wk),i)));
+ const tot=habits.length*n,got=habits.reduce((a,h)=>a+h.done.filter(x=>days.includes(x)).length,0);
+ const acts=days.filter(x=>daily[x]&&daily[x].act).length,jd=days.filter(hasJ).length;
+ const r=P.reviews[wk]||{a:['','',''],t:0};
+ const past=Object.keys(P.reviews).filter(x=>x!==wk&&P.reviews[x].a.some(y=>y&&y.trim())).sort().reverse();
+ app.innerHTML=`<section class="screen">
+  <div class="top"><a class="back" href="#lainnya">${ic('left')}Lainnya</a><h1>Review mingguan</h1><p class="sub">Minggu ${fdate(wk,{day:'numeric',month:'short'})} sampai ${fdate(ymd(add(pd(wk),6)),{day:'numeric',month:'short'})}. Lihat dengan jujur, tanpa menghakimi.</p></div>
+  <div class="stats">
+   <div><strong>${tot?Math.round(got/tot*100):0}%</strong><span>kebiasaan</span></div>
+   <div><strong>${acts}/${n}</strong><span>aksi kecil</span></div>
+   <div><strong>${jd}/${n}</strong><span>hari menulis</span></div>
+  </div>
+  <form class="card" id="rForm" onsubmit="return false">
+   ${REVIEW_Q.map((q,i)=>`<div class="q"><label for="ra${i}">${q}</label><textarea id="ra${i}" data-i="${i}" placeholder="Tulis singkat…">${esc(r.a[i]||'')}</textarea></div>`).join('')}
+   <div><p class="muted" style="margin-bottom:8px">Ingin ganti fokus untuk minggu depan?</p>
+   <div class="seg" role="group" aria-label="Fokus">${Object.entries(FOCI).map(([k,f])=>`<button type="button" data-focus="${k}" aria-pressed="${profile.focus===k}">${f.n}</button>`).join('')}</div></div>
+   <span class="saved" data-saved aria-live="polite">${r.t?`Tersimpan otomatis pukul ${hm(r.t)}`:'Tersimpan otomatis saat kamu mengetik'}</span>
+  </form>
+  ${past.length?`<details><summary>Review sebelumnya (${past.length})</summary><div class="past">${past.map(x=>`<article><h4>Minggu ${fdate(x,{day:'numeric',month:'short',year:'numeric'})}</h4>${REVIEW_Q.map((q,i)=>P.reviews[x].a[i]&&P.reviews[x].a[i].trim()?`<p><b>${q}</b>${esc(P.reviews[x].a[i])}</p>`:'').join('')}</article>`).join('')}</div></details>`:''}
+ </section>`;
+ $('#rForm').addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;const cur=P.reviews[wk]||(P.reviews[wk]=r);cur.a[i]=e.target.value;cur.t=Date.now();$('[data-saved]').textContent='Menyimpan…';savePriv()});
+}
+
+const sub=(t,s)=>`<div class="top"><a class="back" href="#lainnya">${ic('left')}Lainnya</a><h1>${t}</h1>${s?`<p class="sub">${s}</p>`:''}</div>`;
+
+function renderMore(){
+ const d=td(),wk=monday(d),n=daysBetween(wk,d)+1,wd=[...Array(n)].map((_,i)=>ymd(add(pd(wk),i)));
+ const tot=habits.length*n,got=habits.reduce((a,h)=>a+h.done.filter(x=>wd.includes(x)).length,0);
+ app.innerHTML=`<section class="screen"><div class="top"><h1>Lainnya</h1><p class="sub">Alat untuk melihat gambaran yang lebih besar.</p></div>
+  <div class="stats"><div><strong>${Math.max(0,...habits.map(streak))}</strong><span>streak terbaik</span></div><div><strong>${tot?Math.round(got/tot*100):0}%</strong><span>kebiasaan minggu ini</span></div><div><strong>${fcount()}</strong><span>sesi fokus hari ini</span></div></div>
+  <nav class="card flush list" aria-label="Menu lainnya">${MORE.map(([h,i,t,x])=>`<a href="#${h}"><span class="ico">${ic(i)}</span><span><b>${t}</b><small>${x}</small></span></a>`).join('')}</nav>
+ </section>`;
+}
+
+function renderFocus(){
+ app.innerHTML=`<section class="screen"><div class="top"><h1>Timer fokus</h1><p class="sub">Kerja fokus singkat, lalu istirahat. Matikan notifikasi sebelum mulai.</p></div>
+  <article class="card">
+   <div class="seg" role="group" aria-label="Mode timer">${FM.map((x,i)=>`<button type="button" data-fm="${i}" aria-pressed="${i===F.mode}">${i===2?'Panjang':x.k}<br><small style="font-weight:500">${x.m} menit</small></button>`).join('')}</div>
+   <div class="clock"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="var(--line)" stroke-width="12"/><circle id="ring" cx="100" cy="100" r="88" fill="none" stroke="var(--pri)" stroke-width="12" stroke-linecap="round" stroke-dasharray="552.9"/></svg><div><span><strong id="ftime">25:00</strong><small id="fmode"></small></span></div></div>
+   <div class="row" style="justify-content:center"><button class="btn pri" type="button" data-f="go" id="fgo"></button><button class="btn" type="button" data-f="reset">Ulang</button></div>
+   <p class="muted" id="fmsg" role="status" style="text-align:center;min-height:1.5em"></p>
+  </article>
+  <p class="note">${ic('bulb')}<span>Setiap empat sesi fokus, ambil istirahat panjang 15 menit.</span></p>
+ </section>`;
+ paintFocus();
+}
+function paintFocus(){
+ const t=$('#ftime');if(!t)return;const full=FM[F.mode].m*60;
+ t.textContent=`${pad(Math.floor(F.left/60))}:${pad(F.left%60)}`;
+ $('#fmode').textContent=`${FM[F.mode].k} · ${fcount()} sesi hari ini`;
+ const r=$('#ring');r.style.strokeDashoffset=552.9*(1-F.left/full);r.style.stroke=F.mode?'var(--sun)':'var(--pri)';
+ $('#fgo').innerHTML=F.run?`${ic('pause')}Jeda`:`${ic('play')}${F.left<full?'Lanjut':'Mulai'}`;
+ $('#fmsg').textContent=F.msg;
+ document.querySelectorAll('[data-fm]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.fm===F.mode));
+}
+function fTick(){
+ F.left=Math.max(0,Math.round((F.end-Date.now())/1000));
+ if(F.left===0){clearInterval(F.int);F.run=false;
+  if(F.mode===0){fcount();fc.count++;save('tumbuh.focus.v1',fc);F.msg='Sesi fokus selesai. Saatnya istirahat sejenak.';F.mode=fc.count%4===0?2:1}
+  else{F.msg='Istirahat selesai. Siap fokus lagi?';F.mode=0}
+  F.left=FM[F.mode].m*60;toast(F.msg);
+  if('Notification' in window&&Notification.permission==='granted'){try{new Notification('Tumbuh',{body:F.msg})}catch(e){}}
+ }
+ paintFocus();
+}
+
+function renderPillars(){
+ app.innerHTML=`<section class="screen">${sub('Lima pilar pertumbuhan','Pertumbuhan yang seimbang menyentuh lebih dari satu sisi hidup. Ketuk satu praktik untuk menjadikannya kebiasaan.')}
+  ${PILLARS.map(p=>`<article class="card"><div class="pil"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="${p.c}" opacity=".16"/><path d="${p.d}" fill="none" stroke="${p.c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h2>${p.k}</h2><p class="muted">${p.s}</p></div></div>
+   <div class="sugg">${p.l.map(x=>{const has=habits.some(h=>h.name===x);return `<button type="button" data-sugg="${esc(x)}" ${has?'disabled':''}>${has?ic('check')+' ':''}${esc(x)}</button>`}).join('')}</div></article>`).join('')}
+ </section>`;
+}
+
+function renderTarget(){
+ app.innerHTML=`<section class="screen">${sub('Target pribadi','Tulis target yang spesifik dan terukur, beri tenggat, lalu perbarui progresnya.')}
+  ${goals.map(g=>{const days=daysBetween(td(),g.due);const when=g.p>=100?'Tercapai':days<0?`<span class="late">Lewat ${-days} hari</span>`:days===0?'<span class="late">Hari ini</span>':`${days} hari lagi`;
+   return `<article class="card goal${g.p>=100?' done':''}"><div class="row between"><span class="label">${ic('target')}${esc(g.area)}${g.sample?' · contoh':''}</span><button class="btn ghost danger" type="button" data-grm="${esc(g.id)}" aria-label="Hapus target ${esc(g.title)}">Hapus</button></div>
+   <h2 style="overflow-wrap:anywhere">${esc(g.title)}</h2>
+   <div class="row between"><strong class="pct">${g.p}%</strong><span class="muted" style="text-align:right">${when}<br>${esc(fdate(g.due,{day:'numeric',month:'short',year:'numeric'}))}</span></div>
+   <div class="meter"><i style="width:${g.p}%"></i></div>
+   <input type="range" min="0" max="100" step="10" value="${g.p}" data-g="${esc(g.id)}" aria-label="Progres ${esc(g.title)}"></article>`}).join('')}
+  ${goals.length?'':`<article class="card"><h2>Belum ada target</h2><p class="muted">Mulai dengan satu target yang bisa dicapai dalam 30 hari.</p></article>`}
+  <form class="card set" id="gForm"><h2>Target baru</h2>
+   <div><label class="f" for="gTitle">Target</label><input type="text" id="gTitle" maxlength="90" placeholder="Misalnya: membaca 2 buku bulan ini" required></div>
+   <div><label class="f" for="gArea">Pilar</label><select id="gArea">${PILLARS.map(p=>`<option>${p.k}</option>`).join('')}</select></div>
+   <div><label class="f" for="gDue">Tenggat</label><input type="date" id="gDue" value="${ymd(add(new Date(),30))}" required></div>
+   <button class="btn pri" type="submit">Tambah target</button>
+  </form>
+ </section>`;
+ $('#gForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#gTitle').value.trim(),du=$('#gDue').value;if(!t||!du)return;goals.push({id:uid(),title:t,area:$('#gArea').value,due:du,p:0});saveG();renderTarget();toast('Target ditambahkan.')});
+}
+
+let wro=null;
+function renderWheel(){
+ app.innerHTML=`<section class="screen">${sub('Roda kehidupan','Nilai setiap area dari 1 sampai 10 sesuai keadaanmu saat ini. Bentuk yang penyok menunjukkan area yang perlu disentuh lebih dulu.')}
+  <article class="card"><svg id="radar" role="img" aria-label="Grafik radar roda kehidupan"></svg>${wheelSample?'<p class="muted" style="text-align:center" id="wSample">Nilai awal hanya contoh. Geser sesuai keadaanmu.</p>':''}</article>
+  <article class="card" style="gap:2px">${AREAS.map((a,i)=>`<div class="sl"><label for="w${i}">${a}</label><input type="range" id="w${i}" min="1" max="10" value="${wheel[i]}" data-w="${i}"><output id="o${i}" for="w${i}">${wheel[i]}</output></div>`).join('')}</article>
+  <article class="card" id="insight"></article>
+ </section>`;
+ if(wro)wro.disconnect();wro=new ResizeObserver(drawWheel);wro.observe($('#radar'));drawWheel();
+}
+function drawWheel(){
+ const svg=$('#radar');if(!svg)return;
+ const W=svg.clientWidth||320,cx=W/2,R=W/2-(W<380?56:72),n=AREAS.length,fs=W<380?12:13;
+ const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*r,cx+Math.sin(a)*r]};
+ const lo=Math.min(...wheel);let h='';
+ for(let k=2;k<=10;k+=2)h+=`<polygon points="${AREAS.map((_,i)=>pt(i,R*k/10).join(',')).join(' ')}" fill="${k===10?'var(--soft)':'none'}" stroke="var(--line)"/>`;
+ AREAS.forEach((_,i)=>{const[x,y]=pt(i,R);h+=`<line x1="${cx}" y1="${cx}" x2="${x}" y2="${y}" stroke="var(--line)"/>`});
+ h+=`<polygon points="${wheel.map((v,i)=>pt(i,R*v/10).join(',')).join(' ')}" fill="var(--pri)" fill-opacity=".22" stroke="var(--pri)" stroke-width="2.5" stroke-linejoin="round"/>`;
+ wheel.forEach((v,i)=>{const[x,y]=pt(i,R*v/10);h+=`<circle cx="${x}" cy="${y}" r="5.5" fill="${v===lo?'var(--sun)':'var(--pri)'}" stroke="var(--card)" stroke-width="2"/>`});
+ AREAS.forEach((a,i)=>{const[x,y]=pt(i,R+14);const c=Math.cos(-Math.PI/2+i*2*Math.PI/n);const anc=Math.abs(c)<.2?'middle':c>0?'start':'end';const ls=a.split(' ');
+  h+=`<text x="${x}" y="${y+4-(ls.length-1)*fs/2}" text-anchor="${anc}" font-size="${fs}" font-weight="700" fill="${wheel[i]===lo?'var(--sun)':'currentColor'}">${ls.map((l,j)=>`<tspan x="${x}" dy="${j?fs+2:0}">${l}</tspan>`).join('')}</text>`});
+ svg.innerHTML=h;
+ try{const bb=svg.getBBox();svg.setAttribute('viewBox',`${bb.x-6} ${bb.y-6} ${bb.width+12} ${bb.height+12}`)}catch(e){}
+ const avg=(wheel.reduce((a,b)=>a+b,0)/n).toFixed(1),low=AREAS.filter((_,i)=>wheel[i]===lo);
+ $('#insight').innerHTML=`<div class="label">${ic('bulb')}Catatan</div><p>Rata-rata rodamu <b>${avg}</b> dari 10. Area terendah: <b>${low.join(', ')}</b> (${lo}). Pilih satu kebiasaan kecil untuk area itu.</p><button class="btn" type="button" data-a="wheelHabit">Tambah kebiasaan</button>`;
+}
+
+function renderProgram(){
+ const idx=dayIdx(),cw=Math.min(3,Math.floor(idx/7)),fin=idx>=30;
+ app.innerHTML=`<section class="screen">${sub('Program 30 hari','Satu langkah per minggu. Jangan menambah langkah baru sebelum yang sebelumnya terasa ringan.')}
+  <span class="chip" style="justify-self:start">${fin?'Program selesai. Ulangi kapan saja.':`Kamu di hari ke-${idx+1} dari 30`}</span>
+  <article class="card">${WEEKS.map((w,i)=>`<div class="wk ${!fin&&i===cw?'now':''} ${fin||i<cw?'done':''}"><span class="dot" aria-hidden="true"></span><div><span class="label" style="color:${!fin&&i===cw?'var(--pri)':'var(--mute)'}">${w.w}${!fin&&i===cw?' · minggu ini':''}</span><h3>${w.t}</h3><ul>${w.l.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`).join('<hr>')}</article>
+ </section>`;
+}
+
+let resetArmed=false,importData=null,importArmed=false;
+function renderMe(){
+ const perm='Notification' in window?Notification.permission:'unsupported';
+ const permTxt={granted:'Notifikasi peramban diizinkan.',denied:'Notifikasi diblokir di pengaturan peramban.',default:'Notifikasi peramban belum diizinkan.',unsupported:'Peramban ini tidak mendukung notifikasi.'}[perm];
+ const lk=lockRec();
+ app.innerHTML=`<section class="screen">
+  <div class="top"><a class="back" href="#lainnya">${ic('left')}Lainnya</a><h1>Pengaturan & data</h1><p class="sub">Atur fokus, pengingat, privasi, dan data.</p></div>
+  <article class="card set">
+   <h2>Fokus</h2>
+   <div class="seg" role="group" aria-label="Fokus">${Object.entries(FOCI).map(([k,f])=>`<button type="button" data-focus="${k}" aria-pressed="${profile.focus===k}">${f.n}</button>`).join('')}</div>
+   <p class="muted">${FOCI[profile.focus].d}</p>
+  </article>
+  <article class="card set">
+   <h2>Pengingat lembut</h2>
+   <label class="switch"><span>Pengingat harian</span><input type="checkbox" role="switch" id="rOn" ${R.on?'checked':''}></label>
+   <div><label class="f" for="rTime">Jam</label><input type="time" id="rTime" value="${esc(R.time)}" ${R.on?'':'disabled'}></div>
+   <p class="note">${ic('bell')}<span>${permTxt} Website hanya bisa memberi notifikasi saat sedang terbuka. Agar pengingat tetap muncul saat website ditutup, tambahkan ke kalender ponselmu.</span></p>
+   <div class="row">${perm==='default'&&R.on?`<button class="btn" type="button" data-a="perm">Izinkan notifikasi</button>`:''}<button class="btn" type="button" data-a="ics">${ic('cal')}Tambahkan ke kalender</button></div>
+  </article>
+  <article class="card set">
+   <h2>Privasi jurnal</h2>
+   <p class="note">${ic('shield')}<span>Tidak ada akun, server, atau pelacak. Jurnal dan review hanya tersimpan di peramban perangkat ini.</span></p>
+   ${!CRYPTO?`<p class="muted">Peramban ini tidak mendukung penguncian jurnal. Buka lewat alamat https untuk memakai fitur ini.</p>`:
+   lk?(KEY?`<p class="muted">Jurnal dikunci dengan kata sandi (enkripsi AES-256 di perangkat).</p><div class="row"><button class="btn" type="button" data-a="lockNow">${ic('lock')}Kunci sekarang</button><button class="btn ghost" type="button" data-a="unlockOff">Matikan kunci</button></div>`
+     :`<p class="muted">Jurnal sedang terkunci. Buka di menu Jurnal untuk mengubah pengaturan kunci.</p><button class="btn ghost danger" type="button" data-a="forgot">${resetArmed==='forgot'?'Ketuk lagi: hapus jurnal & review terkunci':'Lupa kata sandi?'}</button>`)
+   :`<form id="lockForm" class="set"><p class="muted">Kunci jurnal dan review dengan kata sandi. Isinya dienkripsi di perangkat ini. Jika lupa kata sandi, isinya tidak bisa dipulihkan.</p>
+     <div><label class="f" for="pw1">Kata sandi (minimal 6 karakter)</label><input type="password" id="pw1" autocomplete="new-password" minlength="6"></div>
+     <div><label class="f" for="pw2">Ulangi kata sandi</label><input type="password" id="pw2" autocomplete="new-password"></div>
+     <p class="err" id="lockErr" role="alert"></p><button class="btn pri" type="submit">${ic('lock')}Kunci jurnal</button></form>`}
+  </article>
+  <article class="card set">
+   <h2>Data</h2>
+   <p class="muted">Simpan cadangan untuk dipindah ke perangkat lain. ${lk?'Jurnal tetap terenkripsi di dalam berkas cadangan.':''}</p>
+   <div class="row"><button class="btn pri" type="button" data-a="export">${ic('down')}Unduh cadangan (.json)</button><button class="btn" type="button" data-a="copy">${ic('copy')}Salin cadangan</button></div>
+   <div class="row"><button class="btn" type="button" data-a="txt" ${locked()?'disabled':''}>${ic('down')}Unduh jurnal (.txt)</button><button class="btn" type="button" data-a="csv">${ic('down')}Unduh kebiasaan (.csv)</button></div>
+   <hr>
+   <button class="btn" type="button" data-a="import">${ic('up')}Pulihkan dari berkas cadangan</button>
+   ${importData?`<div class="banner" style="grid-template-columns:1fr"><p>${esc(importData.summary)}</p><p class="muted">Data di perangkat ini akan diganti dengan isi berkas.</p><div class="row"><button class="btn pri" type="button" data-a="importGo">${importArmed?'Ketuk lagi untuk mengganti':'Ganti data'}</button><button class="btn ghost" type="button" data-a="importCancel">Batal</button></div></div>`:''}
+  </article>
+  <article class="card set">
+   <h2>Tentang</h2>
+   <p class="muted">Tumbuh adalah website statis tanpa server. Halaman ini bukan pengganti bantuan profesional. Jika kamu merasa kewalahan, hubungi tenaga kesehatan mental atau layanan darurat (112).</p>
+   <button class="btn danger" type="button" data-a="reset">${resetArmed==='all'?'Ketuk lagi untuk menghapus semua data':'Hapus semua data'}</button>
+  </article>
+ </section>`;
+ const lf=$('#lockForm');
+ if(lf)lf.addEventListener('submit',async e=>{e.preventDefault();const a=$('#pw1').value,b=$('#pw2').value;
+  if(a.length<6){$('#lockErr').textContent='Kata sandi minimal 6 karakter.';return}
+  if(a!==b){$('#lockErr').textContent='Kedua kata sandi belum sama.';return}
+  await flushPriv();SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await derive(a,SALT);await seal();drop(K.priv);toast('Jurnal dikunci.');renderMe()});
+ $('#rOn').addEventListener('change',async e=>{R.on=e.target.checked;save(K.remind,R);if(R.on)await askPermission();schedule();renderMe()});
+ $('#rTime').addEventListener('change',e=>{R.time=e.target.value||'20:00';R.last='';save(K.remind,R);schedule();toast(`Pengingat diatur pukul ${R.time}.`)});
+}
+
+/* ---------- pengingat ---------- */
+let remT;
+async function askPermission(){if('Notification' in window&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}}
+function schedule(){
+ clearTimeout(remT);if(!R.on)return;
+ const[h,m]=R.time.split(':').map(Number);const t=new Date();t.setHours(h,m,0,0);if(t<=new Date())t.setDate(t.getDate()+1);
+ remT=setTimeout(fire,Math.min(t-new Date(),2**31-1));
+}
+function fire(){
+ const d=td();
+ if(R.on&&R.last!==d){R.last=d;save(K.remind,R);
+  if('Notification' in window&&Notification.permission==='granted'){try{new Notification('Tumbuh',{body:'Ada satu aksi kecil dan satu pertanyaan refleksi untukmu hari ini.'})}catch(e){}}
+  toast('Pengingat lembut: luangkan satu menit untuk dirimu.');
+ }
+ schedule();
+}
+function ics(){
+ const[h,m]=R.time.split(':');const d=td().replace(/-/g,'');const url=/^https?:/.test(location.href)?location.href.split('#')[0]:'';
+ const now=new Date();const stamp=`${now.getUTCFullYear()}${pad(now.getUTCMonth()+1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}00Z`;
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Tumbuh//ID','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:tumbuh-${uid()}@tumbuh.local`,`DTSTAMP:${stamp}`,`DTSTART:${d}T${h}${m}00`,'DURATION:PT5M','RRULE:FREQ=DAILY','SUMMARY:Tumbuh: satu aksi kecil',`DESCRIPTION:Luangkan satu menit untuk ide\\, aksi kecil\\, dan refleksi hari ini.${url?' '+url:''}`,'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0M','DESCRIPTION:Tumbuh: satu aksi kecil','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+}
+
+/* ---------- ekspor & impor ---------- */
+let DL=null;try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(n=>{DL=n},()=>{})}catch(e){}
+function download(name,text,type){
+ if(DL){DL.save({filename:name,data:text}).then(()=>toast(`Tersimpan: ${name}`),err=>toast(err&&err.code==='declined'?'Unduhan dibatalkan.':'Unduhan tidak tersedia di sini. Gunakan tombol salin.'));return}
+ try{const b=new Blob([text],{type});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);toast(`Mengunduh ${name}`)}
+ catch(e){toast('Unduhan diblokir di sini. Gunakan tombol salin.')}
+}
+async function backup(){
+ await flushPriv();const data={};
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('tumbuh.')){try{data[k]=JSON.parse(localStorage.getItem(k))}catch(e){}}}
+ const n=new Date();
+ return JSON.stringify({app:'tumbuh',version:2,exported:`${td()} ${pad(n.getHours())}:${pad(n.getMinutes())}`,data},null,1);
+}
+function summarize(o){
+ const d=o.data;const hb=Array.isArray(d[K.habits])?d[K.habits].length:0;
+ const pj=d[K.priv];const jd=pj&&pj.journal?Object.keys(pj.journal).length:0;const rv=pj&&pj.reviews?Object.keys(pj.reviews).length:0;
+ const gl=Array.isArray(d['tumbuh.goals.v1'])?d['tumbuh.goals.v1'].length:0;
+ return `Cadangan tanggal ${o.exported||'tidak diketahui'}: ${hb} kebiasaan, ${gl} target, ${d[K.lock]?'jurnal terkunci (perlu kata sandi lama)':`${jd} hari jurnal, ${rv} review`}.`;
+}
+$('#importFile').addEventListener('change',async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const o=JSON.parse(await f.text());
+  if(!o||o.app!=='tumbuh'||typeof o.data!=='object'||!Object.keys(o.data).every(k=>k.startsWith('tumbuh.')))throw 0;
+  importData={o,summary:summarize(o)};importArmed=false;renderMe();
+ }catch(err){toast('Berkas ini bukan cadangan Tumbuh yang valid.')}
+});
+function applyImport(){
+ const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('tumbuh.'))keys.push(k)}
+ keys.forEach(drop);for(const[k,v]of Object.entries(importData.o.data))save(k,v);
+ location.hash='#hari-ini';location.reload();
+}
+function journalText(){
+ let out=`Jurnal Tumbuh\nDiekspor ${td()}\n`;
+ for(const d of Object.keys(P.journal).sort()){const e=P.journal[d];if(!hasJ(d))continue;out+=`\n== ${fdate(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'})} ==\n`;
+  (e.q||[]).forEach((q,i)=>{if(e.a&&e.a[i]&&e.a[i].trim())out+=`\n${q}\n${e.a[i].trim()}\n`});(e.old||[]).forEach(o=>out+=`\n${o.q}\n${o.a}\n`)}
+ const rs=Object.keys(P.reviews).sort();if(rs.length)out+=`\n\nReview mingguan\n`;
+ for(const w of rs){const r=P.reviews[w];if(!r.a.some(x=>x&&x.trim()))continue;out+=`\n== Minggu ${fdate(w,{day:'numeric',month:'long',year:'numeric'})} ==\n`;REVIEW_Q.forEach((q,i)=>{if(r.a[i]&&r.a[i].trim())out+=`\n${q}\n${r.a[i].trim()}\n`})}
+ return out;
+}
+function habitCsv(){
+ const all=[...new Set(habits.flatMap(h=>h.done))].sort();const q=s=>`"${String(s).replace(/"/g,'""')}"`;
+ return ['tanggal,'+habits.map(h=>q(h.name)).join(','),...all.map(d=>d+','+habits.map(h=>h.done.includes(d)?1:0).join(','))].join('\n');
+}
+
+/* ---------- aksi ---------- */
+app.addEventListener('click',async e=>{
+ const b=e.target.closest('button,[data-a]');if(!b)return;
+ const a=b.dataset.a;
+ if(b.dataset.fm!=null){clearInterval(F.int);F.run=false;F.mode=+b.dataset.fm;F.left=FM[F.mode].m*60;F.msg='';paintFocus();return}
+ if(b.dataset.f==='go'){if(F.run){clearInterval(F.int);F.run=false;F.msg='Dijeda'}else{F.end=Date.now()+F.left*1000;F.run=true;F.msg='';F.int=setInterval(fTick,250)}paintFocus();return}
+ if(b.dataset.f==='reset'){clearInterval(F.int);F.run=false;F.left=FM[F.mode].m*60;F.msg='';paintFocus();return}
+ if(b.dataset.mood!=null){const d=td();const j=P.journal[d]||(P.journal[d]={q:[idea().p,...EXTRA_Q],a:['','',''],n:1,t:0});j.mood=+b.dataset.mood;savePriv();document.querySelectorAll('[data-mood]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+ if(b.dataset.grm){goals=goals.filter(g=>g.id!==b.dataset.grm);saveG();renderTarget();toast('Target dihapus.');return}
+ if(b.dataset.focus){profile.focus=b.dataset.focus;save(K.profile,profile);T.day='';toast(`Fokus diganti ke ${FOCI[profile.focus].n}.`);route();return}
+ if(b.dataset.h){const h=habits.find(x=>x.id===b.dataset.h);if(!h)return;const i=h.done.indexOf(b.dataset.d);i<0?h.done.push(b.dataset.d):h.done.splice(i,1);saveH();renderHabits();return}
+ if(b.dataset.rm){habits=habits.filter(h=>h.id!==b.dataset.rm);saveH();if(!habits.length)habitEdit=false;renderHabits();return}
+ if(b.dataset.sugg){addHabit(b.dataset.sugg);return}
+ if(b.dataset.t==='toggle'){if(T.run){stopTimer()}else{if(T.left===0)T.left=T.total;T.end=Date.now()+T.left*1000;T.run=true;T.int=setInterval(tickTimer,250)}paintTimer();if(!T.run&&T.left<T.total&&!$('[data-t=reset]'))renderToday();return}
+ if(b.dataset.t==='reset'){stopTimer();T.left=T.total;renderToday();return}
+ switch(a){
+  case 'act':{const d=td();daily[d]={...(daily[d]||{}),act:!(daily[d]&&daily[d].act)};saveD();renderToday();break}
+  case 'closeBanner':b.closest('.banner').remove();break;
+  case 'edit':habitEdit=!habitEdit;renderHabits();break;
+  case 'add':habitAdd=true;renderHabits();setTimeout(()=>$('#hName')&&$('#hName').focus(),30);break;
+  case 'moreQ':{const d=td();const j=P.journal[d]||(P.journal[d]={q:[idea().p,...EXTRA_Q],a:['','',''],n:1,t:0});j.n=Math.min(3,(j.n||1)+1);if(!j.t)j.t=0;savePriv();renderJournal();setTimeout(()=>$('#ja'+(j.n-1))&&$('#ja'+(j.n-1)).focus(),30);break}
+  case 'nextQ':{const d=td();const j=P.journal[d]||(P.journal[d]={q:[idea().p,...EXTRA_Q],a:['','',''],n:1,t:0});const all=[idea().p,...PROMPTS];j.pi=((j.pi||0)+1)%all.length;j.q[0]=all[j.pi];savePriv();renderJournal();break}
+  case 'wheelHabit':habitAdd=true;location.hash='#kebiasaan';break;
+  case 'perm':await askPermission();renderMe();break;
+  case 'ics':download('tumbuh-pengingat.ics',ics(),'text/calendar');break;
+  case 'lockNow':await flushPriv();KEY=null;P=null;toast('Jurnal dikunci.');renderMe();break;
+  case 'unlockOff':await flushPriv();save(K.priv,P);drop(K.lock);KEY=null;SALT=null;toast('Kunci jurnal dimatikan.');renderMe();break;
+  case 'forgot':if(resetArmed!=='forgot'){resetArmed='forgot';renderMe();break}drop(K.lock);KEY=null;resetArmed=false;initPriv();save(K.priv,P);toast('Jurnal terkunci dihapus.');renderMe();break;
+  case 'export':download(`tumbuh-cadangan-${td()}.json`,await backup(),'application/json');break;
+  case 'copy':{const t=await backup();try{await navigator.clipboard.writeText(t);toast('Cadangan disalin. Simpan di catatan atau kirim ke dirimu sendiri.')}catch(err){toast('Tidak bisa menyalin di peramban ini.')}break}
+  case 'txt':if(!locked()){await flushPriv();download(`tumbuh-jurnal-${td()}.txt`,journalText(),'text/plain')}break;
+  case 'csv':download(`tumbuh-kebiasaan-${td()}.csv`,habitCsv(),'text/csv');break;
+  case 'import':$('#importFile').click();break;
+  case 'importGo':if(!importArmed){importArmed=true;renderMe();break}applyImport();break;
+  case 'importCancel':importData=null;importArmed=false;renderMe();break;
+  case 'reset':{if(resetArmed!=='all'){resetArmed='all';renderMe();break}const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('tumbuh.'))ks.push(k)}ks.forEach(drop);location.hash='';location.reload();break}
+ }
+});
+
+app.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.g){const g=goals.find(x=>x.id===t.dataset.g);if(!g)return;g.p=+t.value;const c=t.closest('.goal');c.querySelector('.pct').textContent=g.p+'%';c.querySelector('.meter i').style.width=g.p+'%';saveG()}
+ else if(t.dataset.w!=null){wheel[+t.dataset.w]=+t.value;$('#o'+t.dataset.w).textContent=t.value;save('tumbuh.wheel.v1',wheel);if(wheelSample){wheelSample=false;const s=$('#wSample');if(s)s.remove()}drawWheel()}
+});
+app.addEventListener('change',e=>{if(e.target.dataset.g)renderTarget()});
+
+let lastDay=td();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&td()!==lastDay){lastDay=td();route()}});
+window.addEventListener('hashchange',()=>{resetArmed=false;route()});
+route();schedule();
+}
+</script>
+</body>
+</html>
