@@ -47,6 +47,19 @@ lalu kunjungi `http://localhost:8000`. Bisa juga dengan peramban Ladybird:
 ladybird file://$PWD/index.html
 ```
 
+## Pasang di Android (PWA)
+
+Website ini bisa dipasang seperti aplikasi:
+
+1. Buka alamat websitenya di **Chrome** Android (harus lewat https, misalnya GitHub Pages).
+2. Ketuk menu titik tiga, lalu **Tambahkan ke layar utama** (atau **Instal aplikasi**).
+3. Buka dari ikon **Tumbuh** di layar utama. Tampilannya layar penuh dan bisa dibuka tanpa internet.
+
+Data tetap tersimpan di peramban perangkat itu. Gunakan ekspor di menu Lainnya, Pengaturan & data, untuk mencadangkan.
+Catatan: pengingat dalam aplikasi hanya muncul saat aplikasi terbuka. Gunakan tombol "Tambahkan ke kalender" agar pengingat tetap berbunyi saat aplikasi ditutup.
+
+Berkas yang dipakai: `manifest.webmanifest`, `sw.js` (service worker untuk mode offline), dan ikon `icon-*.png`. Setelah mengubah `index.html`, naikkan nomor `V` di `sw.js` jika ingin memaksa cache lama diganti.
+
 ## Hosting dengan GitHub Pages
 
-`index.html` ada di root repo, jadi bisa langsung dipublikasikan: buka Settings, Pages, pilih "Deploy from a branch", lalu branch `main` dan folder `/ (root)`. Alamatnya: `https://fadlanalfarobi.github.io/Daily/`.
+`index.html` ada di root repo (bersama manifest dan service worker), jadi bisa langsung dipublikasikan: buka Settings, Pages, pilih "Deploy from a branch", lalu branch `main` dan folder `/ (root)`. Alamatnya: `https://fadlanalfarobi.github.io/Daily/`.

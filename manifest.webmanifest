@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Tumbuh: pengembangan diri",
+  "short_name": "Tumbuh",
+  "description": "Ruang kecil untuk bertumbuh setiap hari: ide harian, kebiasaan, jurnal, dan review mingguan.",
+  "lang": "id",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f5f0",
+  "theme_color": "#24614a",
+  "categories": ["lifestyle", "productivity", "health"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

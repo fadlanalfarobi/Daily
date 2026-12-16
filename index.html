@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#24614a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tumbuh">
 <title>Tumbuh pengembangan diri</title>
 <meta name="claude:search" content="Aplikasi web pengembangan diri berbahasa Indonesia yang tenang dan mobile-first: pilih satu dari enam pilar (Pikiran, Tubuh, Keterampilan, Relasi, Keluarga, Keuangan), lalu setiap hari dapat satu ide singkat, satu aksi kecil untuk dicentang, dan satu pertanyaan refleksi. Ada pelacak kebiasaan dengan riwayat 7 hari, timer fokus, target, roda kehidupan, program 30 hari, jurnal dengan suasana hati yang tersimpan otomatis dan bisa dikunci kata sandi, review mingguan, pengingat harian, serta ekspor dan impor data. Tampilan minimalis hijau lembut seperti aplikasi habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1042,6 +1048,7 @@ let lastDay=td();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&td()!==lastDay){lastDay=td();route()}});
 window.addEventListener('hashchange',()=>{resetArmed=false;route()});
 route();schedule();
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
 </body>
