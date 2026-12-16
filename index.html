@@ -258,8 +258,9 @@ const app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic=(n,c='')=>`<svg class="${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const load=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
-const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Penyimpanan peramban penuh atau diblokir.')}};
-const drop=k=>{try{localStorage.removeItem(k)}catch(e){}};
+let syncTouch=null;
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));if(syncTouch)syncTouch(k,false)}catch(e){toast('Penyimpanan peramban penuh atau diblokir.')}};
+const drop=k=>{try{localStorage.removeItem(k);if(syncTouch)syncTouch(k,true)}catch(e){}};
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -899,8 +900,14 @@ function renderMe(){
    <div class="row">${perm==='default'&&R.on?`<button class="btn" type="button" data-a="perm">Izinkan notifikasi</button>`:''}<button class="btn" type="button" data-a="ics">${ic('cal')}Tambahkan ke kalender</button></div>
   </article>
   <article class="card set">
+   <h2>Sinkronisasi antarperangkat</h2>
+   <p class="muted">${SY.avail?'Datamu ikut ke HP atau laptop lain yang membuka halaman ini dengan akun Claude yang sama. Salinan online tersimpan di ruang pribadi akunmu; jurnal yang dikunci tetap terenkripsi.':'Jika halaman ini dibuka lewat claude.ai, datamu bisa ikut ke perangkat lain dengan akun Claude yang sama.'}</p>
+   <p class="note">${ic('shield')}<span data-sync>${esc(syText())}</span></p>
+   ${SY.avail?`<div class="row"><button class="btn" type="button" data-a="syncNow">Sinkronkan sekarang</button>${SY.stale?`<button class="btn pri" type="button" data-a="syncReload">Muat ulang</button>`:''}</div><p class="muted">Jika dua perangkat mengubah hal yang sama sebelum sempat tersinkron, yang terakhir disimpan yang dipakai.</p>`:''}
+  </article>
+  <article class="card set">
    <h2>Privasi jurnal</h2>
-   <p class="note">${ic('shield')}<span>Tidak ada akun, server, atau pelacak. Jurnal dan review hanya tersimpan di peramban perangkat ini.</span></p>
+   <p class="note">${ic('shield')}<span>${SY.avail?'Jurnal dan review tersimpan di perangkat ini dan, jika sinkronisasi aktif, di ruang pribadi akunmu. Kunci dengan kata sandi agar isinya terenkripsi.':'Tidak ada akun, server, atau pelacak. Jurnal dan review hanya tersimpan di peramban perangkat ini.'}</span></p>
    ${!CRYPTO?`<p class="muted">Peramban ini tidak mendukung penguncian jurnal. Buka lewat alamat https untuk memakai fitur ini.</p>`:
    lk?(KEY?`<p class="muted">Jurnal dikunci dengan kata sandi (enkripsi AES-256 di perangkat).</p><div class="row"><button class="btn" type="button" data-a="lockNow">${ic('lock')}Kunci sekarang</button><button class="btn ghost" type="button" data-a="unlockOff">Matikan kunci</button></div>`
      :`<p class="muted">Jurnal sedang terkunci. Buka di menu Jurnal untuk mengubah pengaturan kunci.</p><button class="btn ghost danger" type="button" data-a="forgot">${resetArmed==='forgot'?'Ketuk lagi: hapus jurnal & review terkunci':'Lupa kata sandi?'}</button>`)
@@ -1032,6 +1039,8 @@ app.addEventListener('click',async e=>{
   case 'txt':if(!locked()){await flushPriv();download(`tumbuh-jurnal-${td()}.txt`,journalText(),'text/plain')}break;
   case 'csv':download(`tumbuh-kebiasaan-${td()}.csv`,habitCsv(),'text/csv');break;
   case 'import':$('#importFile').click();break;
+  case 'syncNow':SY.now();break;
+  case 'syncReload':location.reload();break;
   case 'importGo':if(!importArmed){importArmed=true;renderMe();break}applyImport();break;
   case 'importCancel':importData=null;importArmed=false;renderMe();break;
   case 'reset':{if(resetArmed!=='all'){resetArmed='all';renderMe();break}const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('tumbuh.'))ks.push(k)}ks.forEach(drop);location.hash='';location.reload();break}
@@ -1047,7 +1056,88 @@ app.addEventListener('change',e=>{if(e.target.dataset.g)renderTarget()});
 let lastDay=td();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&td()!==lastDay){lastDay=td();route()}});
 window.addEventListener('hashchange',()=>{resetArmed=false;route()});
-route();schedule();
+/* ---------- sinkronisasi antarperangkat (opsional) ----------
+   Aktif hanya saat halaman dibuka lewat claude.ai (kemampuan db + user).
+   Data tetap disimpan lebih dulu di peramban; salinan online ada di ruang pribadi akunmu. */
+const SY={avail:false,ready:false,st:'off',last:0,col:null,meta:load('tumbuhsync.meta',{ts:{},pushed:{},del:{}}),dirty:new Set(),busy:false,timer:null,slow:null,applying:false,stale:false};
+SY.meta.ts||={};SY.meta.pushed||={};SY.meta.del||={};
+const syMeta=()=>{try{localStorage.setItem('tumbuhsync.meta',JSON.stringify(SY.meta))}catch(e){}};
+const syKeys=()=>{const a=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('tumbuh.'))a.push(k)}return a};
+const SYT={off:'Tidak tersedia di sini. Buka lewat claude.ai (atau aplikasi Claude) agar data ikut ke perangkat lain.',connect:'Menghubungkan…',slow:'Belum bisa terhubung. Data tetap aman di perangkat ini dan akan disinkronkan nanti.',busy:'Menyinkronkan…',err:'Gagal menyinkronkan. Data tetap aman di perangkat ini. Coba lagi nanti.',quota:'Ruang penyimpanan online penuh. Data tetap aman di perangkat ini.',stale:'Ada data baru dari perangkat lain. Muat ulang untuk melihatnya.'};
+function syText(){return SY.st==='ok'?`Tersinkron pukul ${hm(SY.last)}.`:SYT[SY.st]||SYT.off}
+function syPaint(st){if(st)SY.st=st;const el=document.querySelector('[data-sync]');if(el)el.textContent=syText()}
+syncTouch=(k,isDel)=>{
+ if(SY.applying||!k.startsWith('tumbuh.'))return;
+ SY.meta.ts[k]=Date.now();SY.meta.del[k]=!!isDel;syMeta();
+ if(SY.ready){SY.dirty.add(k);clearTimeout(SY.timer);SY.timer=setTimeout(syPush,1500)}
+};
+async function syPushKey(k){
+ const ts=SY.meta.ts[k]||(SY.meta.ts[k]=Date.now());
+ const raw=localStorage.getItem(k);
+ if(raw==null||SY.meta.del[k]){await SY.col.doc(k).set({k,ts,del:true,n:0})}
+ else if(raw.length<=60000){await SY.col.doc(k).set({k,ts,del:false,n:0,v:raw})}
+ else{const n=Math.ceil(raw.length/60000);
+  for(let i=0;i<n;i++)await SY.col.doc(`${k}~${i}`).set({k,part:1,i,ts,s:raw.slice(i*60000,(i+1)*60000)});
+  await SY.col.doc(k).set({k,ts,del:false,n})}
+ SY.meta.pushed[k]=ts;syMeta();
+}
+async function syPush(){
+ if(!SY.ready||SY.busy)return;SY.busy=true;syPaint('busy');let k=null;
+ try{while(SY.dirty.size){k=SY.dirty.values().next().value;SY.dirty.delete(k);await syPushKey(k);k=null}
+  SY.last=Date.now();syPaint('ok')}
+ catch(e){if(k)SY.dirty.add(k);syPaint(e&&e.code==='quota_exceeded'?'quota':'err');clearTimeout(SY.timer);SY.timer=setTimeout(syPush,60000)}
+ SY.busy=false;if(SY.dirty.size&&SY.st!=='err'&&SY.st!=='quota'){clearTimeout(SY.timer);SY.timer=setTimeout(syPush,300)}
+}
+function syReload(){
+ const a=document.activeElement;
+ if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){SY.stale=true;syPaint('stale');a.addEventListener('blur',()=>setTimeout(syReload,300),{once:true});return}
+ const t=+sessionStorage.getItem('tumbuhsync.rl')||0;if(Date.now()-t<8000){SY.stale=true;syPaint('stale');return}
+ try{sessionStorage.setItem('tumbuhsync.rl',String(Date.now()))}catch(e){}
+ location.reload();
+}
+function syReconcile(snap){
+ const heads=new Map(),parts=new Map();
+ for(const d of snap.docs){const x=d.data();if(!x||typeof x.k!=='string'||!x.k.startsWith('tumbuh.'))continue;if(x.part)parts.set(d.id,x);else heads.set(x.k,x)}
+ let changed=false;
+ for(const[k,h]of heads){
+  const lts=SY.meta.ts[k]||0,hts=+h.ts||0;
+  if(hts>lts){
+   let val=null,del=!!h.del;
+   if(!del){
+    if(h.n>0){let a=[];for(let i=0;i<h.n;i++){const p=parts.get(`${k}~${i}`);if(!p||p.ts!==h.ts||typeof p.s!=='string'){a=null;break}a.push(p.s)}val=a?a.join(''):null}
+    else val=typeof h.v==='string'?h.v:null;
+    if(val===null)continue;
+    try{JSON.parse(val)}catch(e){continue}
+   }
+   SY.applying=true;try{if(del)localStorage.removeItem(k);else localStorage.setItem(k,val)}catch(e){}SY.applying=false;
+   SY.meta.ts[k]=hts;SY.meta.pushed[k]=hts;SY.meta.del[k]=del;changed=true;
+  }else if(hts<lts)SY.dirty.add(k);
+ }
+ for(const k of syKeys()){if(!heads.has(k)){if(!SY.meta.ts[k])SY.meta.ts[k]=Date.now();SY.dirty.add(k)}}
+ for(const k of Object.keys(SY.meta.ts)){if((SY.meta.ts[k]||0)>(SY.meta.pushed[k]||0))SY.dirty.add(k)}
+ syMeta();
+ if(changed)syReload();
+}
+async function syInit(){
+ try{
+  if(!window.claude||typeof claude.use!=='function')return;
+  const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+  if(!db||!user)return;const uid=await user.id();if(!uid)return;
+  SY.col=db.collection('data/users/'+uid);SY.avail=true;syPaint('connect');
+  SY.slow=setTimeout(()=>{if(!SY.ready)syPaint('slow')},10000);
+  SY.col.onSnapshot(snap=>{
+   if(snap.metadata.fromCache)return;
+   clearTimeout(SY.slow);
+   try{syReconcile(snap)}catch(e){syPaint('err');return}
+   const first=!SY.ready;SY.ready=true;
+   if(first||SY.dirty.size)syPush();else if(SY.st==='connect'||SY.st==='slow'){SY.last=Date.now();syPaint('ok')}
+  },err=>{clearTimeout(SY.slow);syPaint(err&&err.code==='revoked'?'off':'err')});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&SY.ready&&SY.dirty.size)syPush()});
+ }catch(e){syPaint('off')}
+}
+SY.now=()=>{if(!SY.ready){toast(SY.avail?'Masih menghubungkan…':'Sinkronisasi hanya tersedia lewat claude.ai.');return}
+ for(const k of syKeys())SY.dirty.add(k);syPush()};
+route();schedule();syInit();
 try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>

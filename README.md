@@ -63,3 +63,7 @@ Berkas yang dipakai: `manifest.webmanifest`, `sw.js` (service worker untuk mode 
 ## Hosting dengan GitHub Pages
 
 `index.html` ada di root repo (bersama manifest dan service worker), jadi bisa langsung dipublikasikan: buka Settings, Pages, pilih "Deploy from a branch", lalu branch `main` dan folder `/ (root)`. Alamatnya: `https://fadlanalfarobi.github.io/Daily/`.
+
+## Sinkronisasi antarperangkat (opsional)
+
+Jika halaman dibuka lewat **claude.ai** (tautan artifact atau aplikasi Claude), data otomatis disinkronkan ke ruang pribadi akun Claude-mu, sehingga sama di HP dan laptop. Data tetap disimpan lebih dulu di peramban. Di GitHub Pages atau PWA sinkronisasi tidak aktif dan aplikasi bekerja seperti biasa. Jika dua perangkat mengubah hal yang sama sebelum sempat tersinkron, yang terakhir disimpan yang dipakai.
