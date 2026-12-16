@@ -535,9 +535,11 @@ window.addEventListener('pagehide',()=>{if(privPending&&P&&!lockRec())save(K.pri
 
 /* ---------- logika ---------- */
 const dayIdx=()=>Math.max(0,daysBetween(profile.start,td()));
-const pick=d=>{const f=profile.focus,keys=Object.keys(IDEAS);
- if(d%5===4){const o=keys.filter(k=>k!==f),j=Math.floor(d/5),k=o[j%o.length];return{from:k,it:IDEAS[k][(j*7+3)%IDEAS[k].length]}}
- return{from:f,it:IDEAS[f][(d-Math.floor((d+1)/5))%IDEAS[f].length]}};
+const pick=d=>{const f=profile.focus,keys=Object.keys(IDEAS),o=keys.filter(k=>k!==f),c=Math.floor(d/5),r=d%5;
+ let k,i;
+ if(r===0||r===2){k=f;i=2*c+(r===2?1:0)}
+ else{const n=3*c+(r===1?0:r===3?1:2);k=o[n%o.length];i=Math.floor(n/o.length)}
+ return{from:k,it:IDEAS[k][i%IDEAS[k].length]}};
 const idea=()=>pick(dayIdx()).it;
 const dnum=()=>Math.round(pd(td()).getTime()/864e5);
 const dayQs=()=>[idea().p,QA[dnum()%QA.length],QB[(dnum()+11)%QB.length]];
@@ -577,7 +579,7 @@ function renderOnboarding(){
   app.innerHTML=`<section class="screen ob">
    ${ART}
    <div class="steps" aria-label="Langkah 1 dari 2"><i class="on"></i><i></i></div>
-   <div class="top"><h1>Mulai dari satu pilar</h1><p class="sub">Pilih satu area yang paling ingin kamu rawat sekarang. Kamu bisa menggantinya kapan saja.</p></div>
+   <div class="top"><h1>Mulai dari satu pilar</h1><p class="sub">Pilih area yang paling ingin kamu rawat sekarang. Idenya lebih sering muncul dari pilar ini, tetapi kamu tetap mendapat ide dari semua pilar. Bisa diganti kapan saja.</p></div>
    <fieldset class="choice" style="border:0;padding:0;margin:0"><legend class="muted" style="margin-bottom:8px">Pilar awal</legend>
    ${Object.entries(FOCI).map(([k,f])=>`<label><input type="radio" name="focus" value="${k}" ${k===obFocus?'checked':''}><span><b>${f.n}</b><span>${f.d}</span></span></label>`).join('')}
    </fieldset>
@@ -621,7 +623,7 @@ function renderToday(){
   <div class="top"><span class="chip" style="justify-self:start">Pilar ${FOCI[profile.focus].n} · hari ke-${dayIdx()+1}</span><h1>${greet()}</h1><p class="sub">${fdate(d)}</p></div>
   ${banner?`<div class="banner" role="status"><p>${esc(remText())}</p><button class="btn ghost" data-a="closeBanner" aria-label="Tutup pengingat">${ic('x')}</button></div>`:''}
   <article class="card idea">
-   <div class="label">${ic('bulb')}Ide hari ini · 1 menit${pick(dayIdx()).from!==profile.focus?` · dari pilar ${FOCI[pick(dayIdx()).from].n}`:''}</div>
+   <div class="label">${ic('bulb')}Ide hari ini · 1 menit· ${FOCI[pick(dayIdx()).from].n}</div>
    <h2>${esc(it.t)}</h2>
    <p>${esc(it.b)}</p>
   </article>
@@ -661,7 +663,7 @@ function renderHabits(){
   ${!habits.length?`<article class="card"><h2>Mulai dengan satu kebiasaan</h2><p class="muted">Pilih yang paling ringan. Kebiasaan kecil yang konsisten lebih kuat daripada target besar.</p></article>`:''}
   ${habits.length<5?`<article class="card">
    ${habitAdd||!habits.length?`<form id="hForm" class="set"><div><label class="f" for="hName">Kebiasaan baru</label><input type="text" id="hName" maxlength="60" placeholder="Misalnya: minum segelas air setelah bangun" autocomplete="off"></div>
-    <div class="sugg">${SUGG[profile.focus].filter(x=>!habits.some(h=>h.name===x)).map(x=>`<button type="button" data-sugg="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+    <div class="sugg">${[...SUGG[profile.focus],...Object.keys(SUGG).filter(k=>k!==profile.focus).map(k=>SUGG[k][0])].filter(x=>!habits.some(h=>h.name===x)).map(x=>`<button type="button" data-sugg="${esc(x)}">${esc(x)}</button>`).join('')}</div>
     <button class="btn pri" type="submit">Tambah</button></form>`:`<button class="btn full" type="button" data-a="add">Tambah kebiasaan</button>`}
   </article>`:`<p class="muted">Lima kebiasaan sudah cukup banyak. Jaga yang ada dulu.</p>`}
  </section>`;
@@ -846,7 +848,7 @@ function renderMe(){
   <article class="card set">
    <h2>Pilar utama</h2>
    <div class="seg wrap3" role="group" aria-label="Pilar">${Object.entries(FOCI).map(([k,f])=>`<button type="button" data-focus="${k}" aria-pressed="${profile.focus===k}">${f.n}</button>`).join('')}</div>
-   <p class="muted">${FOCI[profile.focus].d}</p>
+   <p class="muted">${FOCI[profile.focus].d} Ide dari pilar ini muncul 2 dari 5 hari, sisanya bergantian dari empat pilar lain.</p>
   </article>
   <article class="card set">
    <h2>Pengingat lembut</h2>
