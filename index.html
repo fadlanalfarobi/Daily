@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#24614a">
 <title>Tumbuh pengembangan diri</title>
-<meta name="claude:search" content="Aplikasi web pengembangan diri berbahasa Indonesia yang tenang dan mobile-first: pilih fokus Proaktif, Prioritas, atau Recharge, lalu setiap hari dapat satu ide singkat, satu aksi kecil untuk dicentang, dan satu pertanyaan refleksi. Ada pelacak kebiasaan dengan riwayat 7 hari, timer fokus, target, roda kehidupan, program 30 hari, jurnal dengan suasana hati yang tersimpan otomatis dan bisa dikunci kata sandi, review mingguan, pengingat harian, serta ekspor dan impor data. Tampilan minimalis hijau lembut seperti aplikasi habit tracker.">
+<meta name="claude:search" content="Aplikasi web pengembangan diri berbahasa Indonesia yang tenang dan mobile-first: pilih satu dari lima pilar (Pikiran, Tubuh, Keterampilan, Relasi, Keuangan), lalu setiap hari dapat satu ide singkat, satu aksi kecil untuk dicentang, dan satu pertanyaan refleksi. Ada pelacak kebiasaan dengan riwayat 7 hari, timer fokus, target, roda kehidupan, program 30 hari, jurnal dengan suasana hati yang tersimpan otomatis dan bisa dikunci kata sandi, review mingguan, pengingat harian, serta ekspor dan impor data. Tampilan minimalis hijau lembut seperti aplikasi habit tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -149,7 +149,7 @@ details[open]>summary::after{transform:rotate(-135deg)}
 .switch input:checked::after{transform:translateX(20px)}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--soft);padding:4px;border-radius:14px}
 .seg button{min-height:44px;border:0;border-radius:11px;background:transparent;font-weight:700;font-size:15px;color:var(--mute);line-height:1.2;padding:4px 2px}
-.seg.five{grid-template-columns:repeat(5,minmax(0,1fr))}.seg.five button{font-size:13px}
+.seg.wrap3{grid-template-columns:repeat(3,minmax(0,1fr))}.seg.wrap3 button{font-size:14px;padding:4px 0}.seg.five{grid-template-columns:repeat(5,minmax(0,1fr))}.seg.five button{font-size:13px}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--pri);box-shadow:0 1px 3px #0002}
 hr{border:0;border-top:1px solid var(--line);margin:4px 0}
 .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-size:15px;font-weight:500;z-index:20;max-width:calc(100% - 32px);box-shadow:0 6px 20px #0003}
@@ -269,45 +269,68 @@ function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeou
 
 /* ---------- konten ---------- */
 const FOCI={
- proaktif:{n:'Proaktif',d:'Mengambil kendali atas respons dan pilihanmu.'},
- prioritas:{n:'Prioritas',d:'Mendahulukan yang penting, bukan sekadar yang mendesak.'},
- recharge:{n:'Recharge',d:'Mengisi ulang energi tubuh, pikiran, dan hati.'}
+ pikiran:{n:'Pikiran',d:'Fokus, belajar, dan cara kamu berpikir.'},
+ tubuh:{n:'Tubuh',d:'Tidur, gerak, dan makan yang menjaga energimu.'},
+ keterampilan:{n:'Keterampilan',d:'Kemampuan yang ingin kamu asah sedikit demi sedikit.'},
+ relasi:{n:'Relasi',d:'Hubungan baik dengan keluarga, teman, dan sekitar.'},
+ keuangan:{n:'Keuangan',d:'Rasa aman dan kebiasaan mengelola uang.'}
 };
+const OLDFOCUS={proaktif:'pikiran',prioritas:'keterampilan',recharge:'tubuh'};
 const IDEAS={
- proaktif:[
+ pikiran:[
   {t:'Jeda di antara kejadian dan respons',b:'Di antara apa yang terjadi dan apa yang kamu lakukan, selalu ada jeda kecil. Di jeda itulah kamu bisa memilih, bukan sekadar bereaksi.',a:'Saat ada yang memancing emosi hari ini, tarik tiga napas sebelum menjawab.',p:'Kapan hari ini kamu berhasil memilih respons, bukan sekadar bereaksi?'},
   {t:'Lingkaran kendali',b:'Banyak hal mengisi pikiran, tetapi hanya sebagian yang bisa kita ubah. Energi untuk hal di luar kendali jarang menghasilkan apa-apa.',a:'Tulis satu kekhawatiran, lalu satu langkah kecil yang masih ada dalam kendalimu.',p:'Apa yang sedang kamu khawatirkan, dan bagian mana yang benar-benar bisa kamu pengaruhi?'},
+  {t:'Satu hal dalam satu waktu',b:'Berpindah-pindah tugas membuat pikiran cepat lelah. Mengerjakan satu hal sampai selesai terasa lebih ringan dan hasilnya lebih baik.',a:'Pilih satu tugas, lalu kerjakan 25 menit tanpa membuka hal lain.',m:25,p:'Apa yang paling sering memecah fokusmu hari ini?'},
   {t:'Bahasa yang memberdayakan',b:'Kalimat "aku harus" sering terasa seperti beban dari luar. Mengubahnya menjadi "aku memilih" mengingatkan bahwa kamu tetap punya peran.',a:'Ganti satu kalimat "aku harus" hari ini menjadi "aku memilih".',p:'Kalimat apa yang sering kamu ucapkan pada dirimu sendiri? Apakah kalimat itu membantu?'},
-  {t:'Janji kecil pada diri sendiri',b:'Rasa percaya diri tumbuh dari janji yang ditepati, termasuk janji pada diri sendiri. Mulailah dari janji yang sangat kecil agar mudah ditepati.',a:'Buat satu janji kecil untuk hari ini, lalu tepati sebelum malam.',p:'Janji apa yang kamu tepati hari ini? Bagaimana rasanya?'},
-  {t:'Mulai tanpa menunggu',b:'Menunggu waktu yang tepat sering membuat kita tidak pernah mulai. Langkah pertama tidak harus sempurna, cukup nyata.',a:'Kerjakan lima menit pertama dari hal yang sudah lama kamu tunda.',m:5,p:'Apa yang selama ini kamu tunggu untuk dimulai? Apa yang membuatmu ragu?'},
-  {t:'Fokus pada langkah berikutnya',b:'Saat masalah muncul, mudah untuk sibuk mencari siapa yang salah. Pertanyaan "apa langkah berikutnya?" biasanya lebih menolong.',a:'Untuk satu masalah hari ini, tanyakan "apa langkah kecil berikutnya?" lalu lakukan.',p:'Masalah apa yang muncul hari ini, dan langkah apa yang kamu ambil?'},
-  {t:'Memaafkan diri, lalu melanjutkan',b:'Proaktif bukan berarti tidak pernah keliru. Artinya mengakui, belajar, lalu memilih langkah berikutnya tanpa terlalu lama menyalahkan diri.',a:'Tulis satu kekeliruan minggu ini dan satu pelajaran darinya.',p:'Apa yang ingin kamu maafkan dari dirimu minggu ini?'}
+  {t:'Syukur yang spesifik',b:'Mensyukuri hal yang spesifik terasa lebih nyata daripada yang umum. Hal kecil pun layak diperhatikan.',a:'Tulis tiga hal spesifik yang kamu syukuri hari ini.',p:'Hal kecil apa yang membuatmu tersenyum hari ini?'},
+  {t:'Jeda dari layar',b:'Layar membuat pikiran terus menerima informasi. Jeda singkat tanpa layar memberi ruang untuk bernapas dan berpikir jernih.',a:'Letakkan ponsel di ruangan lain selama 30 menit.',m:30,p:'Apa yang kamu perhatikan saat jauh dari layar?'},
+  {t:'Memaafkan diri, lalu melanjutkan',b:'Bertumbuh bukan berarti tidak pernah keliru. Artinya mengakui, belajar, lalu memilih langkah berikutnya tanpa terlalu lama menyalahkan diri.',a:'Tulis satu kekeliruan minggu ini dan satu pelajaran darinya.',p:'Apa yang ingin kamu maafkan dari dirimu minggu ini?'}
  ],
- prioritas:[
-  {t:'Penting atau mendesak?',b:'Hal mendesak meminta perhatian dengan keras, hal penting sering diam. Hari yang terasa sibuk belum tentu hari yang bermakna.',a:'Pilih satu tugas penting yang tidak mendesak, kerjakan selama 25 menit.',m:25,p:'Apa yang terasa paling mendesak hari ini? Apakah itu juga yang paling penting?'},
-  {t:'Satu tugas utama',b:'Daftar tugas yang panjang mudah membuat kewalahan. Menentukan satu tugas utama memberi arah yang jelas untuk hari ini.',a:'Tentukan satu tugas utama hari ini dan selesaikan sebelum yang lain.',p:'Apa satu hal yang, jika selesai, membuat harimu terasa berarti?'},
-  {t:'Berkata tidak dengan baik',b:'Setiap "ya" untuk satu hal berarti "tidak" untuk hal lain. Menolak dengan sopan adalah cara menjaga waktu untuk yang penting.',a:'Tolak atau tunda satu permintaan yang tidak sejalan dengan prioritasmu.',p:'Apa yang sulit kamu tolak? Apa yang kamu korbankan karenanya?'},
-  {t:'Beri tempat di jadwal',b:'Pekerjaan penting butuh tempat di jadwal, bukan hanya di niat. Menyisihkan satu blok waktu membuatnya lebih mungkin terjadi.',a:'Sisihkan 25 menit tanpa gangguan, lalu mulai timernya.',m:25,p:'Kapan waktu paling jernih dalam harimu? Untuk apa kamu memakainya?'},
-  {t:'Rencanakan besok malam ini',b:'Lima menit merencanakan di malam hari membuat pagi lebih tenang. Kamu bangun dengan arah, bukan dengan kebingungan.',a:'Sebelum tidur, tulis tiga hal yang ingin kamu kerjakan besok.',p:'Apa yang ingin kamu selesaikan besok, dan apa yang bisa menghalanginya?'},
-  {t:'Kumpulkan tugas kecil',b:'Membalas pesan sepanjang hari memecah perhatian. Mengerjakannya sekaligus dalam satu waktu menghemat energi.',a:'Kumpulkan pesan dan email, balas sekaligus dalam satu sesi 15 menit.',m:15,p:'Apa yang paling sering memecah fokusmu hari ini?'},
-  {t:'Hal besar lebih dulu',b:'Jika wadah diisi pasir lebih dulu, batu besar tidak akan muat. Tentukan hal besar minggu ini sebelum jadwal penuh oleh hal kecil.',a:'Tentukan dua hal besar untuk minggu depan dan beri tempat di jadwal.',p:'Apa dua hal terpenting untukmu minggu depan?'}
- ],
- recharge:[
+ tubuh:[
   {t:'Tidur adalah fondasi',b:'Fokus, suasana hati, dan kesabaran sangat dipengaruhi tidur. Memperbaiki tidur sering menjadi langkah pertama yang paling terasa.',a:'Tentukan jam tidur malam ini dan mulai bersiap 30 menit sebelumnya.',p:'Bagaimana kualitas tidurmu belakangan ini? Apa yang memengaruhinya?'},
   {t:'Bergerak sebentar',b:'Tidak perlu olahraga berat untuk merasa lebih segar. Gerakan ringan beberapa menit sudah membantu tubuh dan pikiran.',a:'Jalan kaki atau lakukan peregangan selama 10 menit.',m:10,p:'Bagaimana tubuhmu terasa setelah bergerak hari ini?'},
-  {t:'Jeda dari layar',b:'Layar membuat pikiran terus menerima informasi. Jeda singkat tanpa layar memberi ruang untuk bernapas.',a:'Letakkan ponsel di ruangan lain selama 30 menit.',m:30,p:'Apa yang kamu perhatikan saat jauh dari layar?'},
-  {t:'Terhubung dengan orang lain',b:'Percakapan yang tulus bisa mengisi energi lebih dari yang kita kira. Hubungan baik dirawat lewat hal-hal kecil.',a:'Kirim pesan hangat untuk satu orang yang kamu sayangi.',p:'Siapa yang membuatmu merasa lebih ringan setelah berbicara dengannya?'},
-  {t:'Belajar sedikit',b:'Mengasah diri juga bagian dari mengisi ulang. Belajar sedikit setiap hari menjaga pikiran tetap segar.',a:'Pelajari satu hal baru selama 15 menit: artikel, video, atau latihan.',m:15,p:'Apa yang kamu pelajari hari ini, dan bagaimana kamu bisa memakainya?'},
+  {t:'Air putih lebih dulu',b:'Tubuh sering kekurangan air tanpa kita sadari, dan itu bisa terasa sebagai lelah atau sulit fokus.',a:'Minum segelas air putih sebelum kopi atau teh pertamamu.',p:'Kapan hari ini tubuhmu terasa paling bertenaga?'},
   {t:'Napas yang menenangkan',b:'Saat tegang, napas cenderung pendek. Menghembuskan napas lebih panjang daripada menarik napas membantu tubuh lebih tenang.',a:'Lakukan dua menit napas pelan: tarik dalam 4 hitungan, hembuskan dalam 6 hitungan.',m:2,p:'Apa yang membuatmu tegang hari ini, dan apa yang membantumu tenang?'},
-  {t:'Syukur yang spesifik',b:'Mensyukuri hal yang spesifik terasa lebih nyata daripada yang umum. Hal kecil pun layak diperhatikan.',a:'Tulis tiga hal spesifik yang kamu syukuri hari ini.',p:'Hal kecil apa yang membuatmu tersenyum hari ini?'}
+  {t:'Makan dengan sadar',b:'Makan sambil menatap layar membuat kita tidak sadar kenyang. Makan perlahan membantu tubuh dan pikiran.',a:'Makan satu waktu makan hari ini tanpa ponsel, dengan perlahan.',p:'Apa yang kamu rasakan saat makan dengan perlahan?'},
+  {t:'Rutinitas sebelum tidur',b:'Tubuh butuh sinyal bahwa hari hampir selesai. Rutinitas singkat yang sama setiap malam membantu tidur lebih nyenyak.',a:'Matikan layar 30 menit sebelum tidur dan redupkan lampu.',p:'Apa yang membantumu rileks sebelum tidur?'},
+  {t:'Duduk lebih sedikit',b:'Duduk terlalu lama membuat badan kaku dan pikiran lambat. Berdiri sebentar setiap jam sudah membantu.',a:'Berdiri dan bergerak 2 menit setiap kali selesai satu jam kerja.',m:2,p:'Bagian tubuh mana yang paling butuh perhatian hari ini?'}
+ ],
+ keterampilan:[
+  {t:'Latihan kecil, setiap hari',b:'Keterampilan tumbuh dari latihan yang konsisten, bukan dari sesi panjang yang jarang. Tiga puluh menit sehari mengalahkan lima jam seminggu sekali.',a:'Latihan terarah 30 menit pada satu keterampilan yang ingin kamu kuasai.',m:30,p:'Keterampilan apa yang ingin kamu kuasai, dan seperti apa latihan kecilnya?'},
+  {t:'Penting atau mendesak?',b:'Hal mendesak meminta perhatian dengan keras, hal penting sering diam. Keterampilan jarang terasa mendesak, padahal sangat penting.',a:'Pilih satu hal penting yang tidak mendesak, kerjakan selama 25 menit.',m:25,p:'Apa yang terasa paling mendesak hari ini? Apakah itu juga yang paling penting?'},
+  {t:'Belajar dengan mengajar',b:'Menjelaskan sesuatu kepada orang lain menunjukkan bagian yang belum kita pahami. Dua menit menjelaskan sering lebih banyak mengajarkan daripada satu jam membaca.',a:'Jelaskan satu hal yang baru kamu pelajari dengan kata-katamu sendiri, tertulis atau lisan.',p:'Apa yang kamu pelajari akhir-akhir ini, dan bagian mana yang masih membingungkan?'},
+  {t:'Mulai tanpa menunggu',b:'Menunggu waktu yang tepat sering membuat kita tidak pernah mulai. Langkah pertama tidak harus sempurna, cukup nyata.',a:'Kerjakan lima menit pertama dari hal yang sudah lama kamu tunda.',m:5,p:'Apa yang selama ini kamu tunggu untuk dimulai? Apa yang membuatmu ragu?'},
+  {t:'Minta umpan balik',b:'Kita sulit melihat kekurangan sendiri. Satu umpan balik yang jujur bisa mempercepat kemajuan berminggu-minggu.',a:'Tunjukkan hasil kerjamu kepada satu orang dan tanyakan satu hal yang bisa diperbaiki.',p:'Umpan balik apa yang pernah paling membantumu?'},
+  {t:'Satu proyek kecil',b:'Membuat sesuatu yang nyata mengajarkan lebih banyak daripada hanya menonton atau membaca.',a:'Tentukan satu proyek kecil yang bisa selesai dalam seminggu, tulis langkah pertamanya.',p:'Apa satu hal kecil yang ingin kamu buat atau selesaikan minggu ini?'},
+  {t:'Belajar dari kesalahan',b:'Kesalahan adalah data. Menuliskan apa yang terjadi dan apa yang akan diubah membuatnya berguna.',a:'Tulis satu kesalahan baru-baru ini dan satu hal yang akan kamu ubah.',p:'Apa yang kamu pelajari dari sebuah kesalahan baru-baru ini?'}
+ ],
+ relasi:[
+  {t:'Terhubung dengan orang lain',b:'Percakapan yang tulus bisa mengisi energi lebih dari yang kita kira. Hubungan baik dirawat lewat hal-hal kecil.',a:'Kirim pesan hangat untuk satu orang yang kamu sayangi.',p:'Siapa yang membuatmu merasa lebih ringan setelah berbicara dengannya?'},
+  {t:'Mendengar tanpa menyela',b:'Sering kali orang tidak butuh solusi, hanya butuh didengar. Mendengarkan sepenuhnya adalah hadiah yang jarang kita berikan.',a:'Dalam satu percakapan hari ini, dengarkan sampai selesai sebelum menjawab.',p:'Kapan terakhir kali kamu merasa benar-benar didengarkan?'},
+  {t:'Ucapkan terima kasih',b:'Ucapan terima kasih yang spesifik membuat orang merasa dihargai, dan membuat kita sendiri lebih bahagia.',a:'Kirim ucapan terima kasih kepada satu orang, sebutkan hal spesifik yang kamu hargai.',p:'Siapa yang ingin kamu ucapkan terima kasih, dan untuk apa?'},
+  {t:'Hadir sepenuhnya',b:'Ponsel di meja makan diam-diam mengurangi kedekatan. Hadir sepenuhnya terasa dan diingat orang.',a:'Makan atau ngobrol dengan seseorang tanpa memegang ponsel.',p:'Apa yang kamu rasakan saat benar-benar hadir bersama seseorang?'},
+  {t:'Hubungi teman lama',b:'Pertemanan yang lama tidak dihubungi sering masih hangat. Sapaan singkat sudah cukup untuk membukanya lagi.',a:'Kirim pesan singkat kepada satu teman lama yang sudah lama tidak kamu sapa.',p:'Siapa yang sudah lama tidak kamu hubungi, dan apa yang ingin kamu tanyakan?'},
+  {t:'Berkata tidak dengan baik',b:'Setiap "ya" untuk satu hal berarti "tidak" untuk hal lain. Menolak dengan sopan menjaga hubungan sekaligus waktumu.',a:'Tolak atau tunda satu permintaan yang tidak sejalan dengan prioritasmu, dengan sopan.',p:'Apa yang sulit kamu tolak? Apa yang kamu korbankan karenanya?'},
+  {t:'Tanya kabar yang tulus',b:'"Apa kabar?" sering dijawab "baik" tanpa berpikir. Pertanyaan yang lebih spesifik membuka percakapan yang lebih jujur.',a:'Tanyakan kepada satu orang, "Apa yang sedang paling kamu pikirkan minggu ini?"',p:'Percakapan apa yang paling berkesan minggu ini?'}
+ ],
+ keuangan:[
+  {t:'Catat dulu, nilai kemudian',b:'Kita sering kaget melihat ke mana uang pergi. Mencatat tanpa menghakimi adalah langkah pertama yang paling berguna.',a:'Catat semua pengeluaranmu hari ini, sekecil apa pun.',p:'Pengeluaran mana hari ini yang membuatmu puas, dan mana yang tidak?'},
+  {t:'Sisihkan dulu',b:'Menabung dari sisa jarang berhasil, karena sisa sering tidak ada. Menyisihkan di awal membuat tabungan tumbuh tanpa banyak usaha.',a:'Sisihkan sejumlah kecil ke tabungan hari ini, berapa pun yang terasa ringan.',p:'Berapa jumlah yang terasa ringan untuk kamu sisihkan setiap bulan?'},
+  {t:'Jeda sebelum membeli',b:'Banyak pembelian impulsif terasa tidak perlu setelah satu hari. Jeda singkat memberi waktu untuk berpikir.',a:'Untuk barang non-esensial yang ingin kamu beli, tunggu 24 jam sebelum memutuskan.',p:'Apa yang ingin kamu beli, dan apa kebutuhan sebenarnya di baliknya?'},
+  {t:'Dana darurat',b:'Dana darurat membuat hal tak terduga tidak berubah menjadi krisis. Cukup mulai dari angka kecil dan konsisten.',a:'Hitung kebutuhan satu bulan, lalu tentukan target dana daruratmu.',p:'Apa yang akan kamu rasakan jika punya dana darurat yang cukup?'},
+  {t:'Tinjau langganan',b:'Langganan kecil yang terlupakan bisa menghabiskan banyak uang dalam setahun. Meninjaunya sekali sering menghemat lebih dari yang kita kira.',a:'Lihat daftar langganan dan layananmu, lalu batalkan satu yang jarang dipakai.',p:'Pengeluaran rutin mana yang sebenarnya tidak lagi kamu butuhkan?'},
+  {t:'Tentukan tujuan uang',b:'Uang yang punya tujuan lebih mudah dijaga. Tujuan yang jelas membuat menabung terasa bermakna.',a:'Tulis satu tujuan keuangan dalam 12 bulan ke depan, dan jumlahnya.',p:'Apa tujuan keuangan yang paling berarti bagimu?'},
+  {t:'Rencana pengeluaran bulanan',b:'Rencana sederhana yang ditulis lebih kuat daripada niat di kepala. Tidak perlu rumit, cukup tiga kelompok: kebutuhan, keinginan, tabungan.',a:'Bagi penghasilan bulan ini ke kebutuhan, keinginan, dan tabungan.',p:'Pos pengeluaran mana yang paling ingin kamu atur lebih baik?'}
  ]
 };
 const EXTRA_Q=['Apa satu hal yang kamu syukuri hari ini?','Apa satu hal kecil yang ingin kamu lakukan besok?'];
 const REVIEW_Q=['Apa yang berjalan baik minggu ini?','Apa yang macet atau terasa berat?','Apa fokusmu untuk minggu depan?'];
 const SUGG={
- proaktif:['Jeda tiga napas sebelum merespons','Tulis satu hal yang bisa kukendalikan','Tepati satu janji kecil'],
- prioritas:['Tentukan satu tugas utama di pagi hari','Fokus 25 menit tanpa ponsel','Rencanakan besok sebelum tidur'],
- recharge:['Jalan kaki 10 menit','Tidur sebelum pukul 23.00','Tanpa layar 30 menit sebelum tidur']
+ pikiran:['Menulis tiga hal yang disyukuri','Jeda tiga napas sebelum merespons','Tanpa layar 30 menit sebelum tidur'],
+ tubuh:['Jalan kaki 10 menit','Tidur sebelum pukul 23.00','Minum air putih sebelum kopi'],
+ keterampilan:['Latihan terarah 30 menit','Fokus 25 menit tanpa ponsel','Catat satu hal yang dipelajari hari ini'],
+ relasi:['Hubungi satu teman atau keluarga','Makan tanpa ponsel','Ucapkan terima kasih kepada satu orang'],
+ keuangan:['Catat pengeluaran harian','Sisihkan tabungan dulu','Cek saldo dan pengeluaran sebelum tidur']
 };
 
 const PROMPTS=['Apa satu hal kecil yang berjalan baik hari ini, dan apa peranmu di dalamnya?','Apa yang menguras energimu hari ini? Apa yang bisa kamu ubah besok?','Kebiasaan apa yang paling ingin kamu jaga minggu ini, dan mengapa?','Apa yang kamu pelajari dari sebuah kesalahan baru-baru ini?','Siapa yang ingin kamu ucapkan terima kasih, dan untuk apa?','Jika besok berjalan sempurna, seperti apa paginya?','Apa yang sedang kamu hindari? Apa langkah terkecil untuk menghadapinya?','Kapan terakhir kali kamu merasa benar-benar fokus? Apa yang membuatnya mungkin?','Apa satu hal yang bisa kamu lepaskan agar hidup terasa lebih ringan?','Nilai apa yang paling penting bagimu, dan apakah harimu mencerminkannya?'];
@@ -332,6 +355,7 @@ const FM=[{k:'Fokus',m:25},{k:'Istirahat',m:5},{k:'Istirahat panjang',m:15}];
 /* ---------- data ---------- */
 const K={profile:'tumbuh.profile.v1',remind:'tumbuh.remind.v1',habits:'tumbuh.habits.v1',daily:'tumbuh.daily.v1',priv:'tumbuh.private.v1',lock:'tumbuh.private.lock'};
 let profile=load(K.profile,null);
+if(profile&&!FOCI[profile.focus]){profile.focus=OLDFOCUS[profile.focus]||'pikiran';save(K.profile,profile)}
 let R=load(K.remind,{on:false,time:'20:00',last:''});
 let habits=load(K.habits,[]);if(!Array.isArray(habits))habits=[];
 let daily=load(K.daily,{});
@@ -394,7 +418,7 @@ function stopTimer(){clearInterval(T.int);T.int=null;T.run=false}
 function paintTimer(){const el=$('#timerBox');if(!el)return;const m=Math.floor(T.left/60),s=T.left%60;el.querySelector('strong').textContent=`${pad(m)}:${pad(s)}`;const b=el.querySelector('[data-t=toggle]');b.innerHTML=T.run?`${ic('pause')}Jeda`:`${ic('play')}${T.left<T.total?'Lanjut':'Mulai'}`}
 
 /* ---------- layar ---------- */
-let obStep=1,obFocus='proaktif',habitEdit=false,habitAdd=false;
+let obStep=1,obFocus='pikiran',habitEdit=false,habitAdd=false;
 const RT={'hari-ini':[renderToday,'Hari ini'],kebiasaan:[renderHabits,'Kebiasaan'],fokus:[renderFocus,'Timer fokus'],jurnal:[renderJournal,'Jurnal'],lainnya:[renderMore,'Lainnya'],review:[renderReview,'Review mingguan'],target:[renderTarget,'Target pribadi'],roda:[renderWheel,'Roda kehidupan'],pilar:[renderPillars,'Lima pilar'],program:[renderProgram,'Program 30 hari'],saya:[renderMe,'Pengaturan & data']};
 const SUBR=['review','target','roda','pilar','program','saya'];
 const curRoute=()=>{const r=location.hash.slice(1);return RT[r]?r:'hari-ini'};
@@ -415,8 +439,8 @@ function renderOnboarding(){
   app.innerHTML=`<section class="screen ob">
    ${ART}
    <div class="steps" aria-label="Langkah 1 dari 2"><i class="on"></i><i></i></div>
-   <div class="top"><h1>Mulai dari satu fokus</h1><p class="sub">Pilih satu yang paling kamu butuhkan sekarang. Kamu bisa menggantinya kapan saja.</p></div>
-   <fieldset class="choice" style="border:0;padding:0;margin:0"><legend class="muted" style="margin-bottom:8px">Fokus awal</legend>
+   <div class="top"><h1>Mulai dari satu pilar</h1><p class="sub">Pilih satu area yang paling ingin kamu rawat sekarang. Kamu bisa menggantinya kapan saja.</p></div>
+   <fieldset class="choice" style="border:0;padding:0;margin:0"><legend class="muted" style="margin-bottom:8px">Pilar awal</legend>
    ${Object.entries(FOCI).map(([k,f])=>`<label><input type="radio" name="focus" value="${k}" ${k===obFocus?'checked':''}><span><b>${f.n}</b><span>${f.d}</span></span></label>`).join('')}
    </fieldset>
    <button class="btn pri full" id="obNext" type="button">Lanjut</button>
@@ -456,7 +480,7 @@ function renderToday(){
  const needReview=(dow===0||dow===6)&&!locked()&&P&&!(P.reviews[wk]&&P.reviews[wk].a.some(x=>x&&x.trim()));
  if(T.day!==d){stopTimer();T={left:(it.m||0)*60,total:(it.m||0)*60,end:0,run:false,int:null,day:d}}
  app.innerHTML=`<section class="screen">
-  <div class="top"><span class="chip" style="justify-self:start">Fokus ${FOCI[profile.focus].n} · hari ke-${dayIdx()+1}</span><h1>${greet()}</h1><p class="sub">${fdate(d)}</p></div>
+  <div class="top"><span class="chip" style="justify-self:start">Pilar ${FOCI[profile.focus].n} · hari ke-${dayIdx()+1}</span><h1>${greet()}</h1><p class="sub">${fdate(d)}</p></div>
   ${banner?`<div class="banner" role="status"><p>Pengingat lembut: ada satu aksi kecil menunggumu. Tidak apa-apa kalau hari ini hanya sedikit.</p><button class="btn ghost" data-a="closeBanner" aria-label="Tutup pengingat">${ic('x')}</button></div>`:''}
   <article class="card idea">
    <div class="label">${ic('bulb')}Ide hari ini · 1 menit</div>
@@ -562,8 +586,8 @@ function renderReview(){
   </div>
   <form class="card" id="rForm" onsubmit="return false">
    ${REVIEW_Q.map((q,i)=>`<div class="q"><label for="ra${i}">${q}</label><textarea id="ra${i}" data-i="${i}" placeholder="Tulis singkat…">${esc(r.a[i]||'')}</textarea></div>`).join('')}
-   <div><p class="muted" style="margin-bottom:8px">Ingin ganti fokus untuk minggu depan?</p>
-   <div class="seg" role="group" aria-label="Fokus">${Object.entries(FOCI).map(([k,f])=>`<button type="button" data-focus="${k}" aria-pressed="${profile.focus===k}">${f.n}</button>`).join('')}</div></div>
+   <div><p class="muted" style="margin-bottom:8px">Ingin ganti pilar untuk minggu depan?</p>
+   <div class="seg wrap3" role="group" aria-label="Pilar">${Object.entries(FOCI).map(([k,f])=>`<button type="button" data-focus="${k}" aria-pressed="${profile.focus===k}">${f.n}</button>`).join('')}</div></div>
    <span class="saved" data-saved aria-live="polite">${r.t?`Tersimpan otomatis pukul ${hm(r.t)}`:'Tersimpan otomatis saat kamu mengetik'}</span>
   </form>
   ${past.length?`<details><summary>Review sebelumnya (${past.length})</summary><div class="past">${past.map(x=>`<article><h4>Minggu ${fdate(x,{day:'numeric',month:'short',year:'numeric'})}</h4>${REVIEW_Q.map((q,i)=>P.reviews[x].a[i]&&P.reviews[x].a[i].trim()?`<p><b>${q}</b>${esc(P.reviews[x].a[i])}</p>`:'').join('')}</article>`).join('')}</div></details>`:''}
@@ -680,10 +704,10 @@ function renderMe(){
  const permTxt={granted:'Notifikasi peramban diizinkan.',denied:'Notifikasi diblokir di pengaturan peramban.',default:'Notifikasi peramban belum diizinkan.',unsupported:'Peramban ini tidak mendukung notifikasi.'}[perm];
  const lk=lockRec();
  app.innerHTML=`<section class="screen">
-  <div class="top"><a class="back" href="#lainnya">${ic('left')}Lainnya</a><h1>Pengaturan & data</h1><p class="sub">Atur fokus, pengingat, privasi, dan data.</p></div>
+  <div class="top"><a class="back" href="#lainnya">${ic('left')}Lainnya</a><h1>Pengaturan & data</h1><p class="sub">Atur pilar, pengingat, privasi, dan data.</p></div>
   <article class="card set">
-   <h2>Fokus</h2>
-   <div class="seg" role="group" aria-label="Fokus">${Object.entries(FOCI).map(([k,f])=>`<button type="button" data-focus="${k}" aria-pressed="${profile.focus===k}">${f.n}</button>`).join('')}</div>
+   <h2>Pilar utama</h2>
+   <div class="seg wrap3" role="group" aria-label="Pilar">${Object.entries(FOCI).map(([k,f])=>`<button type="button" data-focus="${k}" aria-pressed="${profile.focus===k}">${f.n}</button>`).join('')}</div>
    <p class="muted">${FOCI[profile.focus].d}</p>
   </article>
   <article class="card set">
@@ -803,7 +827,7 @@ app.addEventListener('click',async e=>{
  if(b.dataset.f==='reset'){clearInterval(F.int);F.run=false;F.left=FM[F.mode].m*60;F.msg='';paintFocus();return}
  if(b.dataset.mood!=null){const d=td();const j=P.journal[d]||(P.journal[d]={q:[idea().p,...EXTRA_Q],a:['','',''],n:1,t:0});j.mood=+b.dataset.mood;savePriv();document.querySelectorAll('[data-mood]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
  if(b.dataset.grm){goals=goals.filter(g=>g.id!==b.dataset.grm);saveG();renderTarget();toast('Target dihapus.');return}
- if(b.dataset.focus){profile.focus=b.dataset.focus;save(K.profile,profile);T.day='';toast(`Fokus diganti ke ${FOCI[profile.focus].n}.`);route();return}
+ if(b.dataset.focus){profile.focus=b.dataset.focus;save(K.profile,profile);T.day='';toast(`Pilar diganti ke ${FOCI[profile.focus].n}.`);route();return}
  if(b.dataset.h){const h=habits.find(x=>x.id===b.dataset.h);if(!h)return;const i=h.done.indexOf(b.dataset.d);i<0?h.done.push(b.dataset.d):h.done.splice(i,1);saveH();renderHabits();return}
  if(b.dataset.rm){habits=habits.filter(h=>h.id!==b.dataset.rm);saveH();if(!habits.length)habitEdit=false;renderHabits();return}
  if(b.dataset.sugg){addHabit(b.dataset.sugg);return}
