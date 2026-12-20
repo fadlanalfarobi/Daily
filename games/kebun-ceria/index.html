@@ -271,10 +271,10 @@ const ARTBUNGA = { tulip:ART.tulip, aster:ART.aster, matahari:ART.matahariBunga,
 
 /* ---------- audio ---------- */
 const A = {
-  ctx: null, buf: {}, raw: {}, voice: null, queue: Promise.resolve(), gen: 0, loaded: 0, total: 0,
+  ctx: null, buf: {}, raw: {}, teks: {}, voice: null, idVoice: null, queue: Promise.resolve(), gen: 0, loaded: 0, total: 0,
   async prefetch(onProgress) {
     let ids = [];
-    try { ids = (await (await fetch("audio/naskah.json")).json()).baris.map(b => b.id); } catch (e) { return; }
+    try { const n = await (await fetch("audio/naskah.json")).json(); ids = n.baris.map(b => b.id); n.baris.forEach(b => this.teks[b.id] = b.text); } catch (e) { return; }
     this.total = ids.length;
     let i = 0;
     const worker = async () => { while (i < ids.length) { const id = ids[i++];
@@ -290,6 +290,22 @@ const A = {
       this.fGain = this.ctx.createGain(); this.fGain.gain.value = CFG.volEfek; this.fGain.connect(this.ctx.destination);
     }
     if (this.ctx.state === "suspended") this.ctx.resume();
+    // suara cadangan: TTS bawaan perangkat berbahasa Indonesia, untuk klip yang belum ada
+    if (window.speechSynthesis && !this.ttsPrimed) {
+      this.ttsPrimed = true;
+      const pickVoice = () => { this.idVoice = speechSynthesis.getVoices().find(v => /^id([-_]|$)/i.test(v.lang)) || null; };
+      pickVoice(); speechSynthesis.addEventListener?.("voiceschanged", pickVoice);
+      try { speechSynthesis.speak(new SpeechSynthesisUtterance("")); } catch (e) {}   // iOS: buka izin di ketukan pertama
+    }
+  },
+  speak(id) {
+    const text = this.teks[id];
+    if (!text || !this.idVoice || !window.speechSynthesis) return null;
+    return new Promise(res => {
+      const u = new SpeechSynthesisUtterance(text); u.voice = this.idVoice; u.lang = this.idVoice.lang; u.rate = 0.9; u.pitch = 1.1;
+      const done = () => { clearTimeout(t); res(); }; const t = setTimeout(done, 1500 + text.length * 120);
+      u.onend = done; u.onerror = done; this.utter = u; speechSynthesis.speak(u);
+    });
   },
   async decode(id) {
     if (this.buf[id]) return this.buf[id];
@@ -301,7 +317,7 @@ const A = {
   async play(id, gain) {
     const b = await this.decode(id);
     talking(true);
-    if (!b) { await wait(0.6); talking(false); return; }
+    if (!b) { const p = this.speak(id); await (p || wait(0.6)); talking(false); return; }
     return new Promise(res => {
       const s = this.ctx.createBufferSource(); s.buffer = b;
       if (gain) { const g = this.ctx.createGain(); g.gain.value = gain; s.connect(g); g.connect(this.vGain); } else s.connect(this.vGain);
@@ -314,7 +330,7 @@ const A = {
     const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; g.gain.value = gain * CFG.volSuara / CFG.volEfek;
     s.connect(g); g.connect(this.fGain); s.start();
   },
-  stop() { this.gen++; if (this.voice) { try { this.voice.onended = null; this.voice.stop(); } catch (e) {} this.voice = null; } talking(false); this.queue = Promise.resolve(); },
+  stop() { this.gen++; if (this.utter && window.speechSynthesis) { this.utter = null; speechSynthesis.cancel(); } if (this.voice) { try { this.voice.onended = null; this.voice.stop(); } catch (e) {} this.voice = null; } talking(false); this.queue = Promise.resolve(); },
   // ucapan baru menghentikan ucapan lama
   say(id) { this.stop(); const g = this.gen; return this.queue = this.play(id).then(() => g === this.gen); },
   // angka hitungan diantrikan, tidak saling memotong

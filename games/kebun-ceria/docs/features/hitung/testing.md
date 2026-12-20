@@ -10,7 +10,7 @@
 - [x] Tingkat naik setelah 3 permintaan tanpa keliru (T1 → T5 dalam 14 putaran sempurna). *(`tests/playtest.cjs` 14 putaran)*
 - [x] Petunjuk muncul setelah ±6 dtk tanpa ketukan. *(browser check 2026-12-20, 360×640: `.item.hint` muncul setelah 5,8 dtk)*
 - [x] Adegan tetap pas saat HP diputar di tengah aktivitas. *(browser check 2026-12-20: 390×844 → 844×390 → 390×844, screenshot)*
-- [ ] Isi < N lalu ketuk hewan → "Masih kurang", hitung isi, titik kosong berkedip. *(not proven: belum ada tes otomatis untuk jalur ini)*
+- [x] Isi < N lalu ketuk hewan → permintaan belum selesai, titik kosong ditandai; menambah benda lalu memberi lagi menyelesaikannya, dan satu kali keliru tidak menurunkan tingkat. *(`tests/kurang.cjs` 2026-12-20: T3, N=2, isi 1 → selesai=false; +1 → selesai, tingkat tetap 3, beruntun 0)*
 - [ ] Tingkat turun setelah 2 kali keliru dalam satu permintaan. *(not proven: belum dites)*
 - [ ] Suara angka terdengar berurutan tanpa tumpang tindih di HP. *(not proven: butuh perangkat dan telinga)*
 

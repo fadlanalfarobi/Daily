@@ -106,7 +106,11 @@ def tts_batch(lines, cfg, key, wav_path, model=None):
             "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
                 "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": cfg["voice"]}}}}}
     d = retry(lambda: post(model or cfg["model"], body, key, timeout=300), tries=3)
-    data = base64.b64decode(d["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
+    try:
+        data = base64.b64decode(d["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
+    except (KeyError, IndexError):
+        reason = (d.get("candidates") or [{}])[0].get("finishReason", "tanpa candidates")
+        raise RuntimeError(f"model tidak mengembalikan audio (finishReason={reason})")
     if data[:4] != b"RIFF":
         import wave
         with wave.open(wav_path, "wb") as w:

@@ -3,7 +3,7 @@
 **Diperbarui:** 2026-12-20 · [Design](design.md) · [Testing](testing.md)
 
 ## Approach
-Audio dibuat di luar game oleh `tools/buat_audio.py` dari `audio/naskah.json`, lalu disimpan sebagai MP3 di `audio/<grup>/<id>.mp3`. Game memuat `naskah.json` di Layar mulai, mengambil semua MP3 (4 sekaligus), dan men-decode-nya dengan Web Audio setelah ketukan pertama (izin audio iOS/Chrome). Klip yang hilang diganti jeda 0,6 dtk agar alur tidak macet.
+Audio dibuat di luar game oleh `tools/buat_audio.py` dari `audio/naskah.json`, lalu disimpan sebagai MP3 di `audio/<grup>/<id>.mp3`. Game memuat `naskah.json` di Layar mulai, mengambil semua MP3 (4 sekaligus), dan men-decode-nya dengan Web Audio setelah ketukan pertama (izin audio iOS/Chrome). Klip yang hilang dibacakan `speechSynthesis` dengan suara `id-*` bila ada (`A.speak`, teks dari `naskah.json`); jika tidak ada, diganti jeda 0,6 dtk agar alur tidak macet.
 
 ## Code map
 | File / module | Role in this feature |

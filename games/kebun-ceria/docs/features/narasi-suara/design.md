@@ -43,7 +43,7 @@ Karena anak belum membaca, suara adalah antarmukanya. Semua ucapan Nek Asih dan 
 Naskah M2 (Warna, Suara hewan, Rumah, Cari benda, Masak sup) dan M3 (Di mana?, Rapikan) ditambahkan ke `naskah.json` saat fitur-fitur itu dirancang.
 
 ## Edge cases
-- File audio gagal dimuat: game tetap berjalan dengan gelembung bergambar dan efek suara, dan aktivitas tidak boleh macet menunggu audio selesai.
+- File audio gagal dimuat atau belum dibuat: kalimatnya dibacakan TTS bawaan perangkat (Web Speech) bila perangkat punya suara bahasa Indonesia; jika tidak, game tetap berjalan dengan gelembung bergambar dan efek suara, dan aktivitas tidak boleh macet menunggu audio.
 - Browser memblokir audio sebelum ada ketukan: semua suara baru diputar setelah ketukan pertama di Layar mulai.
 - Perangkat dalam mode senyap (iOS): MP3 lewat elemen media tetap mengikuti tombol senyap; di area orang tua ada catatan "Matikan mode senyap untuk mendengar Nek Asih".
 
