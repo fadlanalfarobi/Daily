@@ -8,7 +8,7 @@ Satu fungsi `layarHitung(hw, N)` di `index.html` membangun adegan dari DOM + SVG
 ## Code map
 | File / module | Role in this feature |
 |---|---|
-| `index.html` › `layarHitung` | adegan, grid benda, slot keranjang, alur ketuk/beri/kebanyakan/kurang, petunjuk diam |
+| `index.html` › `layarHitung` | adegan, grid benda, slot keranjang, alur ketuk/beri/kebanyakan/kurang, petunjuk diam. Flag `busy` memblokir ketukan saat memberi dan saat kelebihan dikembalikan; `sela` menandai suara yang boleh dipotong ketukan; `jelaskan` memblokir ketukan hewan selama penjelasan "masih kurang" |
 | `index.html` › `ambil` | satu ketukan = satu benda; memotong suara pembuka (`sela`) |
 | `index.html` › `hitungUlang` | ketuk keranjang atau isinya: hitung ulang |
 | `index.html` › `berhasil` | perayaan, kesulitan adaptif, catat panen, kembali ke Kebun |

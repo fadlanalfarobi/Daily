@@ -2,9 +2,10 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#bfe6ff">
 <title>Kebun Ceria</title>
+<meta name="claude:search" content="Game belajar berhitung untuk anak usia 3 sampai 5 tahun, dimainkan dengan sentuhan di HP tegak. Anak membantu hewan-hewan di kebun Nek Asih dengan memetik wortel, jagung, dan apel sesuai jumlah yang diminta, lalu bunga di kebun mekar. Bergaya ilustrasi kartun lembut dengan suara pengucap berbahasa Indonesia, tanpa teks yang harus dibaca dan tanpa kalah.">
 <style>
 :root { --ink:#4a3426; --u:3.6px; }
 * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
@@ -99,6 +100,9 @@ svg { display:block; width:100%; height:100%; overflow:visible; }
 .item.in-basket { z-index:6; }
 .item.done { pointer-events:none; }
 .hint .art { animation: bounce .7s ease-in-out 3 !important; }
+@media (prefers-reduced-motion: reduce) {
+  .cloud, .play, .item.ready .art, .breathe, .blink .eye { animation: none !important; }
+}
 .glow { filter: drop-shadow(0 0 calc(var(--u)*2) #fff7a8) drop-shadow(0 0 calc(var(--u)*1) #ffd84a); }
 </style>
 </head>
@@ -321,7 +325,8 @@ const A = {
     return new Promise(res => {
       const s = this.ctx.createBufferSource(); s.buffer = b;
       if (gain) { const g = this.ctx.createGain(); g.gain.value = gain; s.connect(g); g.connect(this.vGain); } else s.connect(this.vGain);
-      this.voice = s; s.onended = () => { if (this.voice === s) { this.voice = null; talking(false); } res(); };
+      this.voice = s; this.voiceRes = res;
+      s.onended = () => { if (this.voice === s) { this.voice = null; this.voiceRes = null; talking(false); } res(); };
       s.start();
     });
   },
@@ -330,7 +335,9 @@ const A = {
     const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; g.gain.value = gain * CFG.volSuara / CFG.volEfek;
     s.connect(g); g.connect(this.fGain); s.start();
   },
-  stop() { this.gen++; if (this.utter && window.speechSynthesis) { this.utter = null; speechSynthesis.cancel(); } if (this.voice) { try { this.voice.onended = null; this.voice.stop(); } catch (e) {} this.voice = null; } talking(false); this.queue = Promise.resolve(); },
+  stop() { this.gen++; if (this.utter && window.speechSynthesis) { this.utter = null; speechSynthesis.cancel(); } if (this.voice) { try { this.voice.onended = null; this.voice.stop(); } catch (e) {} this.voice = null; }
+    const r = this.voiceRes; this.voiceRes = null; if (r) r();   // ucapan yang dipotong tetap selesai, supaya tidak ada yang menunggu selamanya
+    talking(false); this.queue = Promise.resolve(); },
   // ucapan baru menghentikan ucapan lama
   say(id) { this.stop(); const g = this.gen; return this.queue = this.play(id).then(() => g === this.gen); },
   // angka hitungan diantrikan, tidak saling memotong
@@ -400,7 +407,7 @@ function layarMulai() {
   const bar = $(".loadbar i", el);
   const pre = A.prefetch(p => bar.style.width = (p * 100) + "%").then(() => $(".loadbar", el).style.opacity = 0);
   onTap($(".play", el), async () => {
-    A.unlock(); A.pop();
+    A.unlock(); A.pop();   // pointerdown cukup untuk mouse; untuk sentuhan, A.unlock juga dipanggil saat jari diangkat
     once($(".play", el), "wiggle");
     await Promise.race([pre, wait(4)]);   // jangan tunggu selamanya di koneksi lambat
     layarKebun(true);
@@ -551,7 +558,7 @@ function layarHitung(hw, N) {
   const px = (x, y, w) => ({ left: (x / W * 100) + "%", top: (y / H * 100) + "%", width: `calc(var(--u)*${w / u})`, height: `calc(var(--u)*${w / u})` });
   const items = [];
   const basketList = [];
-  let busy = false, sela = false, selesai = false, keliru = 0, lastTap = performance.now();
+  let busy = false, sela = false, jelaskan = false, selesai = false, keliru = 0, lastTap = performance.now();
   for (let i = 0; i < jumlah; i++) {
     const m = h(`<div class="mound"></div>`), mp = px(home[i][0] + size * .12, home[i][1] + size * .74, size * .76);
     Object.assign(m.style, mp, { height: `calc(var(--u)*${size * .24 / u})` }); el.appendChild(m);
@@ -597,17 +604,21 @@ function layarHitung(hw, N) {
   }
   // ketuk hewan: berikan keranjang (tingkat 3–5) atau ulangi permintaan
   onTap(animal, async (e) => {
-    ripple(e); if (busy || selesai) return; lastTap = performance.now();
+    ripple(e); if (busy || selesai || jelaskan) return; lastTap = performance.now();
     once(animal, "wave");
     if (otomatis || basketList.length === 0) { A.say(`hitung/${hw.key}-${N}`); flashDots(); return; }
     busy = true;
     if (basketList.length === N) { selesai = true; update(); busy = false; return berhasil(); }
     keliru++; A.oops();
     if (basketList.length < N) {
-      await A.say("respon/kurang");
-      for (let k = 0; k < basketList.length; k++) { once(basketList[k].querySelector(".art"), "wiggle"); A.enqueue(`angka/${k + 1}`); }
-      await A.idle();
-      dots.slice(basketList.length).forEach(d => once(d, "flash"));
+      // "masih kurang": anak boleh langsung mengetuk wortel berikutnya (memotong penjelasan)
+      busy = false; jelaskan = true; sela = true;
+      if (await A.say("respon/kurang") && sela) {
+        for (let k = 0; k < basketList.length; k++) { once(basketList[k].querySelector(".art"), "wiggle"); A.enqueue(`angka/${k + 1}`); }
+        await A.idle();
+      }
+      if (sela) dots.slice(basketList.length).forEach(d => once(d, "flash"));
+      sela = false; jelaskan = false; return;
     } else {
       await A.say("respon/kebanyakan");
       while (basketList.length > N) {
@@ -663,9 +674,11 @@ function pujianAcak() { let p; do { p = rnd(1, 6); } while (p === pujianTerakhir
 
 /* ---------- mulai ---------- */
 window.__game = { screen:"", state: () => S, reset: () => { S = fresh(); simpan(); } };
+try { const hot = window.claude?.hot; if (hot) { hot.snapshot(() => S); if (hot.data && typeof hot.data.mekar === "number") S = Object.assign(fresh(), hot.data); } } catch (e) {}
 stage = document.getElementById("stage");
 layout(); window.addEventListener("resize", layout);
 document.addEventListener("contextmenu", e => e.preventDefault());
+["pointerup", "touchend", "click", "keydown"].forEach(t => document.addEventListener(t, () => A.unlock(), { capture: true, passive: true }));
 document.addEventListener("visibilitychange", () => { if (document.hidden) A.stop(); });
 layarMulai();
 </script>
