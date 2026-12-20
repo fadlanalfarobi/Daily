@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#f4efe3">
+<title>Kebun Ceria</title>
+<meta name="claude:search" content="Game belajar berhitung untuk anak usia 3 sampai 5 tahun, dimainkan dengan sentuhan di HP tegak. Anak membantu hewan-hewan di kebun Nek Asih dengan memetik wortel, jagung, dan apel sesuai jumlah yang diminta, lalu bunga di kebun mekar. Digambar seperti buku cerita krayon di atas kertas bertekstur dengan langit cat air dan garis yang bergetar hidup, dengan suara pengucap berbahasa Indonesia, tanpa teks yang harus dibaca dan tanpa kalah.">
+<!--
+  Teknik krayon dan cat air diadaptasi dari demo "Crayon Picture Book" di Lemo-Opuscar
+  (github.com/lemomo-ai/lemo-opuscar, styles/crayon-book/demo: crayon.js, gl.js, rig.js), kode berlisensi MIT,
+  Copyright (c) 2026 Lemomo (LemoLab). Gambar, tokoh, dan tata letak Kebun Ceria dibuat sendiri.
+-->
+<style>
+:root { --ink:#4a2c2a; --u:3.6px; }
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html, body { height:100%; overflow:hidden; background:#d9ccb0; touch-action:manipulation;
+  -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; font-family:"Nunito","Trebuchet MS",system-ui,sans-serif; }
+body { display:flex; justify-content:center; align-items:stretch; }
+#stage { position:relative; height:100%; overflow:hidden; background:#f4efe3; box-shadow:0 0 30px rgba(60,40,20,.3); }
+.scene { position:absolute; inset:0; overflow:hidden; }
+.abs { position:absolute; }
+.bd { position:absolute; inset:0; background-size:100% 100%; background-repeat:no-repeat; }
+.tap { cursor:pointer; }
+.memuat { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:calc(var(--u)*10); animation: wiggle .9s steps(6) infinite; }
+
+/* gambar krayon: satu lembar berisi tiga varian garis, bergantian 12× per detik ("boil") */
+.spr { background-repeat:no-repeat; background-size:300% 100%; background-position:0 0; }
+#stage[data-b="1"] .spr { background-position:50% 0; }
+#stage[data-b="2"] .spr { background-position:100% 0; }
+.full { position:absolute; inset:0; }
+.cloud { position:absolute; left:0; animation: drift 38s steps(456) infinite; }
+@keyframes drift { from { transform:translateX(calc(var(--u)*-40)); } to { transform:translateX(calc(var(--u)*130)); } }
+
+/* gerak bertahap ala film gambar tangan */
+.breathe { animation: breathe 2.6s steps(16) infinite; transform-origin:50% 90%; }
+@keyframes breathe { 50% { transform:scale(1.04,.97); } }
+.sway { animation: sway 2.8s steps(17) infinite; transform-origin:50% 100%; }
+.sway-slow { animation: sway 4.2s steps(25) infinite; transform-origin:50% 100%; }
+@keyframes sway { 0%, 100% { transform:rotate(-2.4deg); } 50% { transform:rotate(2.4deg); } }
+.bob { animation: bob 3.2s steps(19) infinite; }
+@keyframes bob { 50% { transform:translateY(-5%); } }
+.wiggle { animation: wiggle .45s steps(5); }
+@keyframes wiggle { 25% { transform:rotate(-8deg); } 75% { transform:rotate(8deg); } }
+.squash { animation: squash .5s steps(6); transform-origin:50% 100%; }
+@keyframes squash { 25% { transform:scale(1.14,.84); } 55% { transform:scale(.92,1.1); } }
+.hop { animation: hop .5s steps(6) 2; }
+@keyframes hop { 40% { transform:translateY(-22%); } }
+.bounce { animation: bounce .7s steps(8) 3; }
+@keyframes bounce { 30% { transform:translateY(-14%) scale(1.06); } 60% { transform:translateY(0) scale(.98); } }
+.wave { animation: wave 1s steps(12) 2; transform-origin:50% 100%; }
+@keyframes wave { 25% { transform:rotate(-6deg); } 75% { transform:rotate(6deg); } }
+.pop { animation: pop .45s steps(5); }
+@keyframes pop { 0% { transform:scale(.2); } 60% { transform:scale(1.12); } 100% { transform:scale(1); } }
+.talk { animation: nod .6s steps(4) infinite; transform-origin:50% 100%; }
+@keyframes nod { 50% { transform:translateY(-1.5%) rotate(-1deg); } }
+.ripple { position:absolute; width:calc(var(--u)*12); height:calc(var(--u)*12); margin:calc(var(--u)*-6) 0 0 calc(var(--u)*-6); border-radius:50%; border:calc(var(--u)*.8) solid rgba(255,250,235,.9); pointer-events:none; z-index:30; animation: ripple .45s steps(5) forwards; }
+@keyframes ripple { from { transform:scale(.2); opacity:1; } to { transform:scale(1.3); opacity:0; } }
+.particle { position:absolute; width:calc(var(--u)*4); height:calc(var(--u)*4); pointer-events:none; z-index:20; }
+
+/* layar mulai */
+.play { position:absolute; left:50%; bottom:9%; width:calc(var(--u)*40); height:calc(var(--u)*40); margin-left:calc(var(--u)*-20); animation: pulse 1.6s steps(10) infinite; z-index:3; }
+@keyframes pulse { 50% { transform:scale(1.07); } }
+.loadbar { position:absolute; left:24%; right:24%; bottom:4%; height:calc(var(--u)*2.4); border-radius:99px; border:calc(var(--u)*.5) solid rgba(74,44,42,.55); background:rgba(251,250,244,.7); overflow:hidden; transition:opacity .4s; }
+.loadbar i { display:block; height:100%; width:0; background:#ec8a3c; transition:width .2s; }
+
+/* gelembung permintaan */
+.bubble { position:absolute; display:flex; flex-direction:column; align-items:center; gap:calc(var(--u)*1); z-index:6; }
+.bubble > :not(.full) { position:relative; z-index:1; }
+.bubble .icon { width:calc(var(--u)*13); height:calc(var(--u)*13); flex:none; }
+.bubble.kb { padding:calc(var(--u)*2.6) calc(var(--u)*3) calc(var(--u)*7); justify-content:center; }
+.bubble.bh { width:calc(var(--u)*46); height:calc(var(--u)*40); padding:calc(var(--u)*2.5) calc(var(--u)*3) calc(var(--u)*2.5) calc(var(--u)*6); justify-content:center; }
+.bh .icon { width:calc(var(--u)*12); height:calc(var(--u)*12); }
+.dots { display:flex; flex-wrap:wrap; justify-content:center; gap:calc(var(--u)*.7); max-width:calc(var(--u)*28); }
+.bh .dots { gap:calc(var(--u)*1.1); max-width:calc(var(--u)*32); }
+.dot { display:block; width:calc(var(--u)*4.9); height:calc(var(--u)*4.9); background-image:var(--ring); transition:transform .2s; }
+.bh .dot { width:calc(var(--u)*5.4); height:calc(var(--u)*5.4); }
+.dot.on { background-image:var(--ringF); transform:scale(1.12); }
+.dot.flash { animation: dotflash .5s steps(6) 2; }
+@keyframes dotflash { 50% { transform:scale(1.38); } }
+.numeral { font-weight:900; color:#ec8a3c; font-size:calc(var(--u)*6); line-height:1; text-shadow:0 calc(var(--u)*.4) 0 rgba(74,44,42,.35); }
+
+/* kebun */
+.nek { transform-origin:50% 100%; }
+.visitor { z-index:6; }
+.plot { position:absolute; z-index:5; }
+.plot .plant { position:absolute; aspect-ratio:1; transform-origin:50% 100%; pointer-events:none; }
+.plot .plant.mekar { aspect-ratio:240/320; }
+.plot .plant.grow { animation: grow 1.2s steps(14) both; }
+.plot .plant.wiggle { animation: wiggle .45s steps(5); }
+@keyframes grow { 0% { transform:scale(.15); } 55% { transform:scale(1.15); } 75% { transform:scale(.95); } 100% { transform:scale(1); } }
+.deco, .kupu, .asap { pointer-events:none; }
+.kupu { z-index:9; }
+
+/* hitung */
+.animal-big { left:4%; top:4%; width:calc(var(--u)*44); height:calc(var(--u)*44); z-index:3; }
+.basket, .basket-front { left:16%; top:35%; width:calc(var(--u)*68); height:calc(var(--u)*34); }
+.basket { z-index:2; }
+.basket-front { z-index:7; pointer-events:none; }
+.item { position:absolute; z-index:5; }
+.mound { position:absolute; z-index:4; pointer-events:none; }
+.item .art { position:absolute; inset:9%; transform-origin:50% 90%; }
+.item.ready .art { animation: breathe 2.2s steps(13) infinite; }
+.item.in-basket { z-index:6; }
+.item.done { pointer-events:none; }
+.hint .art { animation: bounce .7s steps(8) 3 !important; }
+@media (prefers-reduced-motion: reduce) {
+  .cloud, .play, .item.ready .art, .breathe, .sway, .sway-slow, .bob, .memuat { animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+"use strict";
+/* ================= Kebun Ceria — M1 =================
+   Desain: docs/GDD.md. Angka tunable di bawah sama dengan tabel Numbers
+   di docs/features/<fitur>/design.md. */
+const CFG = {
+  petakPerKebun: 12,        // kebun.petak_per_kebun
+  diamAjak: 8,              // kebun.diam_ajak (detik)
+  durasiMekar: 1.2,         // kebun.durasi_mekar
+  jalanMasuk: 1.5,          // kebun.jalan_masuk_hewan
+  rentangN: { 1:[1,3], 2:[1,5], 3:[2,5], 4:[3,7], 5:[5,10] },   // hitung.rentang N per tingkat
+  ekstra: { 1:2, 2:2, 3:3, 4:3, 5:3 },                            // hitung.ekstra
+  naikTingkat: 3,           // hitung.naik_tingkat (benar berturut-turut)
+  turunTingkat: 2,          // hitung.turun_tingkat (keliru dalam satu permintaan)
+  petunjukDiam: 6,          // hitung.petunjuk_diam (detik)
+  perayaan: 1.2,            // hitung.perayaan (detik)
+  jedaAntarAngka: 0.15,     // narasi-suara.jeda_antar_angka
+  volSuara: 1.0, volEfek: 0.6,
+};
+const ANGKA = ["", "satu","dua","tiga","empat","lima","enam","tujuh","delapan","sembilan","sepuluh"];
+const HEWAN = [
+  { key:"kelinci", benda:"wortel" },
+  { key:"ayam",    benda:"jagung" },
+  { key:"kambing", benda:"apel" },
+  { key:"bebek",   benda:"roti" },
+  { key:"sapi",    benda:"kubis" },
+];
+const BUNGA = ["tulip", "aster", "matahari", "mawar"];
+const HIASAN = ["kupu", "pelangi", "kolam"];
+
+/* ---------- simpanan ---------- */
+const SAVE_KEY = "kebunCeria.v1";
+const fresh = () => ({ mekar:0, siklus:0, hiasan:[], tingkat:1, beruntun:0, tamu:0, panen:{} });
+let S;
+try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(SAVE_KEY) || "{}")); } catch (e) { S = fresh(); }
+function simpan() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* mode privat: progres hanya selama tab terbuka */ } }
+
+/* ---------- utilitas ---------- */
+const $ = (sel, el = document) => el.querySelector(sel);
+const wait = (s) => new Promise(r => setTimeout(r, s * 1000));
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+function h(html) { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; }
+function once(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+  el.addEventListener("animationend", () => el.classList.remove(cls), { once:true }); }
+function onTap(el, fn) { el.classList.add("tap"); el.addEventListener("pointerdown", (e) => { e.stopPropagation(); fn(e); }); }
+
+/* ---------- gambar krayon ---------- */
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const hash = n => { n = Math.sin(n * 127.1 + 311.7) * 43758.5453; return n - Math.floor(n); };
+const vnoise = x => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return lerp(hash(i), hash(i + 1), u); };
+const TAU = Math.PI * 2;
+
+/* ================= kotak krayon (13 batang) + satu cat air ================= */
+const K_ = {
+  ink: "#4a2c2a",     // semua garis tepi: cokelat tua, tidak pernah hitam
+  yellow: "#f5c63c", orange: "#ec8a3c", red: "#d4553c", pink: "#ee8ea4", peach: "#f4c7a4",
+  brown: "#8a5a36", ochre: "#e7b867", green: "#5f9f48", leaf: "#9fcf62", lilac: "#a98fd3",
+  grey: "#b0a79f", white: "#fbfaf4", blue: "#6aa5d8",   // biru hanya untuk air kolam
+};
+const PAPER = [0.957, 0.937, 0.890];
+const WASH = [0.50, 0.70, 0.90];   // cat air biru langit, hanya untuk langit
+
+/* ================= mesin krayon (Canvas2D): RGB = warna, A = tekanan ================= */
+let KP = 1, OX = 0, OY = 0;              // piksel per unit, geser
+let KP0 = 1, ZK = 1;                     // ZK: skala gambar → tebal garis & arsiran tetap sama di layar
+const BOIL = { step: 0, amp: 1 };
+const sx = x => x * KP + OX, sy = y => y * KP + OY, ws = w => w * KP;
+const n1 = (seed, x) => vnoise(x + seed * 17.31) * 2 - 1;
+function layer(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.lineCap = "round"; g.lineJoin = "round"; return { c, g }; }
+function resample(sp, step = 3, closed = false) {
+  const q = closed ? [...sp, sp[0]] : sp; const out = [q[0].slice()]; const L = [0]; let acc = 0, total = 0;
+  for (let i = 1; i < q.length; i++) {
+    const [ax, ay] = q[i - 1], [bx, by] = q[i]; const d = Math.hypot(bx - ax, by - ay); if (d < 1e-6) continue;
+    let pos = step - acc;
+    while (pos <= d) { const u = pos / d; out.push([ax + (bx - ax) * u, ay + (by - ay) * u]); total += step; L.push(total); pos += step; }
+    acc = d - (pos - step);
+  }
+  const last = q[q.length - 1], lp = out[out.length - 1], rem = Math.hypot(last[0] - lp[0], last[1] - lp[1]);
+  if (rem > .3) { out.push(last.slice()); total += rem; L.push(total); }
+  return { p: out, L, total };
+}
+function ribbon(g, P, Wd, k) {
+  g.beginPath();
+  for (let i = 0; i < P.length; i++) { const q = P[i], d = Wd[i] * .5 * k; i ? g.lineTo(q[0] + q[2] * d, q[1] + q[3] * d) : g.moveTo(q[0] + q[2] * d, q[1] + q[3] * d); }
+  for (let i = P.length - 1; i >= 0; i--) { const q = P[i], d = Wd[i] * .5 * k; g.lineTo(q[0] - q[2] * d, q[1] - q[3] * d); }
+  g.closePath();
+}
+// garis krayon: pita dengan goyangan tangan, ujung meruncing, inti lebih pekat, 1–2 goresan tipis
+function line(Lr, pts, o = {}) {
+  const g = Lr.g, col = o.col || K_.ink, w = ws(o.w ?? 6) / ZK, p = o.p ?? .85, seed = o.seed ?? 1, wob = o.wob ?? 1, boil = o.boil ?? 1;
+  const R = resample(pts.map(([x, y]) => [sx(x), sy(y)]), 3, o.closed); const n = R.p.length; if (n < 2) return;
+  const st = BOIL.step, ba = BOIL.amp * boil;
+  const jx = (hash(seed * 3.1 + st * 7.7) - .5) * 1.6 * ba, jy = (hash(seed * 5.3 + st * 3.9) - .5) * 1.6 * ba;
+  const P = [], Wd = [], tl = Math.min(R.total * (o.taper ?? .25), 24);
+  for (let i = 0; i < n; i++) {
+    const s = R.L[i], a = R.p[Math.max(0, i - 1)], b = R.p[Math.min(n - 1, i + 1)];
+    let tx = b[0] - a[0], ty = b[1] - a[1]; const tn = Math.hypot(tx, ty) || 1; tx /= tn; ty /= tn;
+    const off = n1(seed, s / 85) * 1.5 * wob + n1(seed + st * 1.37 + 11, s / 38) * .9 * ba;
+    P.push([R.p[i][0] - ty * off + jx, R.p[i][1] + tx * off + jy, -ty, tx]);
+    const e0 = o.closed ? 1 : clamp(s / (tl + 1e-3)), e1 = o.closed ? 1 : clamp((R.total - s) / (tl + 1e-3));
+    Wd.push(w * (.82 + .3 * n1(seed + 3, s / 55)) * (.45 + .55 * Math.min(e0, e1)));
+  }
+  g.fillStyle = col; g.strokeStyle = col;
+  ribbon(g, P, Wd, 1); g.globalAlpha = p * .5; g.fill();
+  ribbon(g, P, Wd, .5); g.globalAlpha = p * .34; g.fill();
+  for (let k = 0; k < (o.streak ?? 2); k++) {
+    const side = (hash(seed + k * 9.1) - .5) * .9; g.beginPath();
+    P.forEach((q, i) => { const d = side * Wd[i], x = q[0] + q[2] * d, y = q[1] + q[3] * d; i ? g.lineTo(x, y) : g.moveTo(x, y); });
+    g.lineWidth = Math.max(1, w * .22); g.globalAlpha = p * .3; g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+// arsiran zig-zag bolak-balik yang melewati garis tepi
+function fill(Lr, poly, o = {}) {
+  const g = Lr.g, col = o.col || K_.yellow, p = o.p ?? .62, seed = o.seed ?? 1, boil = o.boil ?? 1;
+  const st = BOIL.step, ba = BOIL.amp * boil;
+  const ang = (o.ang ?? .62) + (hash(seed + st * 1.9) - .5) * .035 * ba;
+  const gap = ws(o.gap ?? 10) / ZK, w = ws(o.w ?? 11) / ZK, over = ws(o.over ?? 6) / ZK;
+  const ca = Math.cos(ang), sa = Math.sin(ang);
+  const rp = poly.map(([x, y]) => { x = sx(x); y = sy(y); return [x * ca + y * sa, -x * sa + y * ca]; });
+  let y0 = Infinity, y1 = -Infinity; rp.forEach(q => { y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
+  const rows = []; let y = y0 + gap * (.35 + .3 * hash(seed + st * .7 * ba)), r = 0;
+  while (y < y1) {
+    const xs = [];
+    for (let i = 0; i < rp.length; i++) { const a = rp[i], b = rp[(i + 1) % rp.length];
+      if ((a[1] <= y && b[1] > y) || (b[1] <= y && a[1] > y)) xs.push(a[0] + (y - a[1]) / (b[1] - a[1]) * (b[0] - a[0])); }
+    xs.sort((a, b) => a - b); const spans = []; for (let i = 0; i + 1 < xs.length; i += 2) spans.push([xs[i], xs[i + 1]]);
+    rows.push({ y, spans, r }); r++; y += gap * (.8 + .4 * hash(seed * 1.3 + r * 3.7));
+  }
+  const strokes = []; let curS = null, prev = null;
+  for (const row of rows) {
+    if (row.spans.length !== 1) { curS = null; prev = null; row.spans.forEach(s => strokes.push([[s, row.y, row.r]])); continue; }
+    const s = row.spans[0];
+    if (curS && prev && s[0] < prev[1] && s[1] > prev[0]) curS.push([s, row.y, row.r]); else { curS = [[s, row.y, row.r]]; strokes.push(curS); }
+    prev = s;
+  }
+  g.strokeStyle = col;
+  strokes.forEach((S, si) => {
+    const pts = [];
+    S.forEach(([s, yy, rr], k) => {
+      const oA = over * (hash(seed + rr * 5.1 + .3) * 1.1 - .15), oB = over * (hash(seed + rr * 2.3 + .7) * 1.1 - .15);
+      const yj = (hash(seed + rr * 1.7 + st * .31 * ba) - .5) * gap * .35 * Math.max(ba, .3);
+      const a = [s[0] - oA, yy + yj], b = [s[1] + oB, yy + yj + (hash(seed + rr) - .5) * gap * .6];
+      if ((k + si) % 2 === 0) pts.push(a, b); else pts.push(b, a);
+    });
+    const pp = pts.map(([x, y]) => [x * ca - y * sa, x * sa + y * ca]);
+    for (let i = 1; i < pp.length; i++) {
+      const pr = p * (.72 + .42 * hash(seed * .37 + si * 13.1 + i * .71));
+      g.beginPath(); g.moveTo(pp[i - 1][0], pp[i - 1][1]); g.lineTo(pp[i][0], pp[i][1]);
+      g.globalAlpha = pr * .62; g.lineWidth = w; g.stroke();
+      g.globalAlpha = pr * .3; g.lineWidth = w * .42; g.stroke();
+    }
+  });
+  g.globalAlpha = 1;
+  if (o.cross) fill(Lr, poly, { ...o, cross: false, ang: (o.ang ?? .62) + 1.25, seed: seed + 101, p: p * (o.crossP ?? .6) });
+}
+function ellipse(cx, cy, rx, ry, n = 44, a0 = 0, a1 = TAU, rot = 0) {
+  const out = [], c = Math.cos(rot), s = Math.sin(rot);
+  for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, x = Math.cos(a) * rx, y = Math.sin(a) * ry; out.push([cx + x * c - y * s, cy + x * s + y * c]); }
+  return out;
+}
+function handCircle(cx, cy, r, seed = 1, over = .12, n = 48) {
+  const out = [], a0 = hash(seed) * 6.28;
+  for (let i = 0; i <= n; i++) { const u = i / n, a = a0 + u * TAU * (1 + over), rr = r * (1 + .035 * Math.sin(a * 2 + seed) + (u > 1 - over ? .04 * (u - (1 - over)) / over : 0)); out.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); }
+  return out;
+}
+function dab(Lr, x, y, r, o = {}) {
+  fill(Lr, handCircle(x, y, r, o.seed ?? 1, 0, 20).map(([px, py]) => [px, y + (py - y) * (o.sq ?? 1)]),
+    { col: o.col || K_.pink, p: o.p ?? .75, gap: o.gap ?? 4, w: o.w ?? 5.5, over: o.over ?? 1.2, seed: o.seed ?? 1, ang: o.ang ?? .5, boil: o.boil ?? 1 });
+}
+function smooth(pts, n = 8, closed = true) {
+  const out = [], m = pts.length, N = closed ? m : m - 1;
+  for (let i = 0; i < N; i++) {
+    const p0 = pts[(i - 1 + m) % m], p1 = pts[i], p2 = pts[(i + 1) % m], p3 = pts[(i + 2) % m];
+    const P0 = closed || i > 0 ? p0 : p1, P3 = closed || i + 2 < m ? p3 : p2;
+    for (let k = 0; k < n; k++) { const t = k / n, t2 = t * t, t3 = t2 * t;
+      out.push([.5 * (2 * p1[0] + (-P0[0] + p2[0]) * t + (2 * P0[0] - 5 * p1[0] + 4 * p2[0] - P3[0]) * t2 + (-P0[0] + 3 * p1[0] - 3 * p2[0] + P3[0]) * t3),
+                .5 * (2 * p1[1] + (-P0[1] + p2[1]) * t + (2 * P0[1] - 5 * p1[1] + 4 * p2[1] - P3[1]) * t2 + (-P0[1] + 3 * p1[1] - 3 * p2[1] + P3[1]) * t3)]); }
+  }
+  out.push(closed ? out[0] : pts[m - 1]); return out;
+}
+function tube(pts, w0, w1 = w0) {
+  const n = pts.length, L = [], R = [], dirs = [];
+  for (let i = 0; i < n; i++) {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)]; let dx = b[0] - a[0], dy = b[1] - a[1]; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d; dirs.push([dx, dy]);
+    const w = (w0 + (w1 - w0) * i / (n - 1)) / 2; L.push([pts[i][0] - dy * w, pts[i][1] + dx * w]); R.push([pts[i][0] + dy * w, pts[i][1] - dx * w]);
+  }
+  const cap = (c, d, w, from) => { const out = [], a0 = Math.atan2(d[1], d[0]); for (let k = 1; k < 8; k++) { const a = a0 + from + Math.PI * k / 8; out.push([c[0] + Math.cos(a) * w, c[1] + Math.sin(a) * w]); } return out; };
+  return [...L, ...cap(pts[n - 1], dirs[n - 1], w1 / 2, Math.PI / 2), ...R.reverse(), ...cap(pts[0], dirs[0], w0 / 2, -Math.PI / 2)];
+}
+// rig: bagian depan menghapus garis/warna bagian belakang di dalam bentuknya, dan "kertas tetap putih" di belakang tokoh
+function pathPx(g, poly) { g.beginPath(); poly.forEach(([x, y], i) => i ? g.lineTo(sx(x), sy(y)) : g.moveTo(sx(x), sy(y))); g.closePath(); }
+function erase(Lr, poly) { const g = Lr.g; g.save(); g.globalCompositeOperation = "destination-out"; g.fillStyle = "#000"; pathPx(g, poly); g.fill(); g.restore(); }
+function knock(C, poly) { const g = C.k.g; g.save(); g.fillStyle = "#000"; pathPx(g, poly); g.fill(); g.restore(); }
+function part(C, poly, fo, lo, { occ = true, kn = true } = {}) {
+  if (occ) { erase(C.l, poly); if (fo) erase(C.f, poly); }
+  if (kn) knock(C, poly);
+  if (fo) fill(C.f, poly, fo);
+  if (lo) { const a = poly[0], z = poly[poly.length - 1], closed = Math.hypot(a[0] - z[0], a[1] - z[1]) < 1;
+    line(C.l, closed ? [...poly, poly[1] || a] : [...poly, a, poly[1] || a], lo); }
+}
+const lo = (seed, x = {}) => ({ w: 6.5, seed, ...x });
+
+/* ================= penggabung WebGL2: gigi kertas, lilin, cat air ================= */
+const VS = `#version 300 es
+in vec2 p; out vec2 uv; void main(){ uv = p*.5+.5; gl_Position = vec4(p,0,1); }`;
+const TOOTH = `
+float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
+float vn(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.-2.*f);
+  return mix(mix(h21(i),h21(i+vec2(1,0)),u.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),u.x), u.y); }
+uniform float uToothScale; uniform vec2 uRes;
+float toothRaw(vec2 px){ px /= uToothScale;
+  float n = vn(px/1.35)*.34 + vn(px/2.9+17.)*.33 + vn(px/6.3+41.)*.21;
+  n += (vn(vec2(px.x/10., px.y/1.9)+7.)-.5)*.22; n += (vn(vec2(px.x/2.1, px.y/13.)+71.)-.5)*.08; return n; }
+float toothAt(vec2 uv, vec2 off){ return smoothstep(.16,.86,toothRaw(vec2(uv.x*uRes.x,(1.-uv.y)*uRes.y)+off)+.06); }`;
+const FS = {
+  paper: `#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform vec3 uPaper; ${TOOTH}
+void main(){ vec2 px = vec2(uv.x*uRes.x,(1.-uv.y)*uRes.y); float m = vn(px/180.)*.6 + vn(px/60.+9.)*.4; o = vec4(uPaper*(0.975+0.035*m), 0.); }`,
+  knock: `#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D uL; uniform vec3 uPaper; uniform float uKA; ${TOOTH}
+void main(){ if (texture(uL, uv).a < .5) discard; vec2 px = vec2(uv.x*uRes.x,(1.-uv.y)*uRes.y);
+  float m = vn(px/180.)*.6 + vn(px/60.+9.)*.4; o = vec4(uPaper*(0.975+0.035*m), uKA); }`,
+  crayon: `#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D uL; uniform vec2 uGoff; ${TOOTH}
+void main(){ vec4 L = texture(uL, uv); if (L.a < .003) { o = vec4(0); return; }
+  float t = toothAt(uv, uGoff); float a = clamp(L.a, 0., 1.);
+  float thr = 1.0 - a*1.22; float cov = smoothstep(thr - .07, thr + .07, t) * smoothstep(0.0, 0.18, a);
+  o = vec4(L.rgb * (1.0 - 0.10*a*a), cov); }`,
+  wash: `#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D uPrev; uniform sampler2D uW; uniform vec3 uT; ${TOOTH}
+void main(){ vec4 P = texture(uPrev, uv); float d = texture(uW, uv).a;
+  if (d > .002) {
+    float edge = clamp(d - textureLod(uW, uv, 4.0).a, 0., 1.)*1.6 + clamp(d - textureLod(uW, uv, 2.0).a, 0., 1.)*1.0;
+    vec2 wq = vec2(uv.x*uRes.x,(1.-uv.y)*uRes.y);
+    float t = smoothstep(.16,.86, toothRaw(wq*.55 + 300.) + .06);
+    float lo = vn(wq/160.)*.5 + vn(wq/55.+3.)*.3 + vn(wq/19.+8.)*.2;
+    float dd = d*(0.82 + 0.3*lo)*(1.0 + .27*smoothstep(.35,.05,t)) + edge;
+    dd = clamp(dd*(1.0 - .93*smoothstep(.12,.55,P.a)), 0., 1.25);
+    vec3 tr = mix(vec3(1.), uT, clamp(dd,0.,1.)) * mix(1.0, 0.85, clamp(dd-1.0,0.,1.)*4.);
+    o = vec4(P.rgb*tr, P.a);
+  } else o = P; }`,
+  final: `#version 300 es
+precision highp float; in vec2 uv; out vec4 o; uniform sampler2D uS; uniform float uVig; uniform float uEmb; uniform float uSprite; ${TOOTH}
+void main(){ vec4 S = texture(uS, uv);
+  vec2 px = vec2(uv.x*uRes.x,(1.-uv.y)*uRes.y);
+  float t0 = toothRaw(px), tx = toothRaw(px+vec2(1.,0.)), ty = toothRaw(px+vec2(0.,1.));
+  vec3 c; float a;
+  if (uSprite > .5) { a = S.a; c = a > .001 ? S.rgb/a : vec3(0.); } else { a = 1.; c = S.rgb; }
+  float waxSmooth = 1.0 - .55*(uSprite > .5 ? .5 : S.a);
+  c *= 1.0 + ((tx-t0)*-.9 + (ty-t0)*-.9)*uEmb*waxSmooth - (1.0-t0)*.035*waxSmooth;
+  if (uSprite < .5) { vec2 q = uv-.5; q.x *= uRes.x/uRes.y; float v = 1.0 - uVig*dot(q,q);
+    c *= mix(vec3(1.), vec3(1.0,.965,.9), clamp((1.0-v)*1.4,0.,1.)) * v; }
+  o = vec4(clamp(c,0.,1.), a); }`,
+};
+let GLX = null;
+function makeGL() {
+  const cv = document.createElement("canvas");
+  const gl = cv.getContext("webgl2", { preserveDrawingBuffer: true, premultipliedAlpha: false, antialias: false, alpha: true });
+  if (!gl) return null;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const prog = (fs) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.bindAttribLocation(p, 0, "p"); gl.linkProgram(p);
+    const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); } return { p, u }; };
+  const P = {}; for (const k in FS) P[k] = prog(FS[k]);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  const tex = (mip) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
+  const layerTex = tex(false), washTex = tex(true);
+  let T = null, size = "", cur = 0, W = 0, H = 0;
+  const draw = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  const use = (pr, ex = {}) => { gl.useProgram(pr.p); if (pr.u.uRes) gl.uniform2f(pr.u.uRes, W, H); if (pr.u.uToothScale) gl.uniform1f(pr.u.uToothScale, TOOTH_SCALE);
+    for (const k in ex) { const l = pr.u[k]; if (!l) continue; const v = ex[k]; if (Array.isArray(v)) (v.length === 2 ? gl.uniform2f : gl.uniform3f).call(gl, l, ...v); else gl.uniform1f(l, v); } };
+  const upload = (unit, t, cv2, mip) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv2); if (mip) gl.generateMipmap(gl.TEXTURE_2D); };
+  return {
+    canvas: cv,
+    begin(w, h, opaque) {
+      W = w; H = h; cv.width = w; cv.height = h; gl.viewport(0, 0, w, h);
+      if (size !== w + "x" + h) { if (T) T.forEach(x => { gl.deleteTexture(x.t); gl.deleteFramebuffer(x.f); });
+        T = [0, 1].map(() => { const t = tex(false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+          const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); return { t, f }; });
+        size = w + "x" + h; }
+      cur = 0; gl.bindFramebuffer(gl.FRAMEBUFFER, T[0].f); gl.disable(gl.BLEND);
+      if (opaque) { use(P.paper, { uPaper: PAPER }); draw(); } else { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
+    },
+    knock(c2) { upload(0, layerTex, c2); gl.bindFramebuffer(gl.FRAMEBUFFER, T[cur].f); gl.disable(gl.BLEND); use(P.knock, { uPaper: PAPER, uKA: 1 }); gl.uniform1i(P.knock.u.uL, 0); draw(); },
+    crayon(c2, goff = [0, 0]) { upload(0, layerTex, c2); gl.bindFramebuffer(gl.FRAMEBUFFER, T[cur].f);
+      gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      use(P.crayon, { uGoff: goff }); gl.uniform1i(P.crayon.u.uL, 0); draw(); gl.disable(gl.BLEND); },
+    wash(c2) { upload(1, washTex, c2, true); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T[cur].t);
+      const nx = 1 - cur; gl.bindFramebuffer(gl.FRAMEBUFFER, T[nx].f); gl.disable(gl.BLEND); use(P.wash, { uT: WASH });
+      gl.uniform1i(P.wash.u.uPrev, 0); gl.uniform1i(P.wash.u.uW, 1); draw(); cur = nx; },
+    finish(sprite) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.disable(gl.BLEND); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T[cur].t);
+      use(P.final, { uVig: .3, uEmb: sprite ? .35 : .5, uSprite: sprite ? 1 : 0 }); gl.uniform1i(P.final.u.uS, 0); draw(); },
+  };
+}
+let TOOTH_SCALE = 1;
+
+/* ================= pabrik sprite: tiap gambar dibuat 3 kali (boil), disusun berdampingan ================= */
+function group(w, h) { return { k: layer(w, h), f: layer(w, h), l: layer(w, h) }; }
+// bw×bh = ukuran tampil terbesar (unit); gambar dw×dh diskalakan masuk, rata bawah, di tengah
+async function sprite(bw, bh, drawFn, boil = 1, dw = bw, dh = bh) {
+  const pw = Math.max(2, Math.round(bw * KP0)), ph = Math.max(2, Math.round(bh * KP0)), k = Math.min(bw / dw, bh / dh);
+  const sheet = layer(pw * 3, ph);
+  for (let v = 0; v < 3; v++) {
+    BOIL.step = v * 7 + 1; BOIL.amp = boil; ZK = k; KP = KP0 * k; OX = (pw - dw * KP) / 2; OY = ph - dh * KP;
+    const C = group(pw, ph); drawFn(C);
+    if (GLX) { GLX.begin(pw, ph, false); GLX.knock(C.k.c); GLX.crayon(C.f.c, [v * 13, 0]); GLX.crayon(C.l.c, [v * 29, 7]); GLX.finish(true); sheet.g.drawImage(GLX.canvas, v * pw, 0); }
+    else { const g = sheet.g; g.save(); g.translate(v * pw, 0); const kk = layer(pw, ph); kk.g.drawImage(C.k.c, 0, 0); kk.g.globalCompositeOperation = "source-in"; kk.g.fillStyle = "#f4efe3"; kk.g.fillRect(0, 0, pw, ph);
+      g.drawImage(kk.c, 0, 0); g.drawImage(C.f.c, 0, 0); g.drawImage(C.l.c, 0, 0); g.restore(); }
+    await new Promise(r => setTimeout(r, 0));   // beri napas ke browser
+  }
+  ZK = 1; KP = KP0; OX = 0; OY = 0;
+  return new Promise(res => sheet.c.toBlob(b => res(b ? URL.createObjectURL(b) : "")));
+}
+
+/* ================= gambar-gambar (unit lokal; lebar panggung = 1000 unit) ================= */
+const DRAW = {
+  sun(C) {
+    for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + .1; line(C.l, [[100 + Math.cos(a) * 74, 100 + Math.sin(a) * 74], [100 + Math.cos(a) * 92, 100 + Math.sin(a) * 92]], lo(300 + i, { col: i % 2 ? K_.orange : K_.yellow, w: 8, p: .95 })); }
+    const d = handCircle(100, 100, 58, 3);
+    part(C, d, { col: K_.yellow, p: .85, gap: 9, w: 11, seed: 4, cross: true, crossP: .35 }, lo(5, { col: K_.orange }));
+    [[80, 94], [120, 94]].forEach(([x, y], i) => { dab(C.f, x, y, 7.5, { col: K_.ink, p: .95, seed: 10 + i }); dab(C.l, x + 2.5, y - 2.5, 2.6, { col: K_.white, p: 1, seed: 20 + i }); });
+    line(C.l, smooth([[82, 116], [100, 128], [118, 116]], 6, false), lo(30, { w: 5 }));
+    dab(C.f, 70, 114, 9, { col: K_.pink, sq: .7, seed: 40 }); dab(C.f, 130, 114, 9, { col: K_.pink, sq: .7, seed: 41 });
+  },
+  cloud(C) {
+    const pts = []; for (let i = 0; i <= 60; i++) { const a = Math.PI + i / 60 * Math.PI; const bump = 1 + .16 * Math.abs(Math.sin(a * 3.5)); pts.push([150 + Math.cos(a) * 128 * bump, 95 + Math.sin(a) * 70 * bump]); }
+    pts.push([270, 108], [30, 108]);
+    const sh = smooth(pts.filter((_, i) => i % 3 === 0), 6);
+    part(C, sh, { col: K_.white, p: .9, gap: 8, w: 10, seed: 2 }, { w: 4, seed: 3, col: K_.lilac, p: .45 });
+  },
+  house(C) {
+    const A = [190, 110], B = [415, 86], Cc = [565, 222], D = [338, 252], Le = [40, 252];
+    part(C, [[390, 36], [436, 36], [436, 126], [390, 140]], { col: K_.brown, p: .8, gap: 8, w: 10, ang: 1.5, seed: 1, boil: .3 }, lo(2, { boil: .6 }));
+    fill(C.f, [[384, 28], [442, 28], [442, 44], [384, 44]], { col: K_.red, p: .9, gap: 6, w: 8, seed: 3, boil: .3 });
+    const side = [[338, 252], [548, 222], [548, 455], [338, 455]];
+    part(C, side, { col: K_.ochre, p: .72, gap: 10, w: 12, ang: .3, seed: 4, boil: .3, cross: true, crossP: .4 }, lo(5, { boil: .6 }));
+    const gable = [[56, 455], [56, 252], A, [322, 252], [322, 455]];
+    part(C, gable, { col: K_.ochre, p: .8, gap: 10, w: 12, ang: -.5, seed: 6, boil: .3, cross: true, crossP: .45 }, lo(7, { boil: .6 }));
+    part(C, [A, B, Cc, D], { col: K_.red, p: .78, gap: 11, w: 13, ang: .62, seed: 8, boil: .3 }, lo(9, { boil: .6 }));
+    part(C, [Le, A, D, [D[0] - 26, D[1] + 4], [A[0], A[1] + 30], [Le[0] + 26, Le[1] + 4]], { col: K_.red, p: .9, gap: 7, w: 9, ang: 1.3, seed: 10, boil: .3 }, lo(11, { boil: .6 }));
+    for (let i = 1; i < 4; i++) line(C.l, [[lerp(A[0], D[0], i / 4) + 6, lerp(A[1], D[1], i / 4)], [lerp(B[0], Cc[0], i / 4), lerp(B[1], Cc[1], i / 4)]], lo(12 + i, { w: 3.5, p: .5, boil: .6, col: K_.brown }));
+    // pintu, jendela bulat, jendela samping dengan kotak bunga
+    part(C, smooth([[160, 455], [160, 372], [190, 344], [220, 372], [220, 455]], 4, false).concat([[160, 455]]), { col: K_.brown, p: .82, gap: 8, w: 10, ang: 1.5, seed: 20, boil: .3 }, lo(21, { boil: .6 }));
+    dab(C.f, 207, 410, 6, { col: K_.yellow, p: 1, seed: 22, boil: .3 });
+    part(C, handCircle(190, 196, 26, 23), { col: K_.yellow, p: .45, gap: 9, w: 10, seed: 24, boil: .3 }, lo(25, { w: 5, boil: .6 }));
+    line(C.l, [[190, 172], [190, 220]], lo(26, { w: 4, boil: .6 })); line(C.l, [[166, 196], [214, 196]], lo(27, { w: 4, boil: .6 }));
+    const win = [[384, 306], [488, 293], [488, 380], [384, 392]];
+    part(C, win, { col: K_.yellow, p: .4, gap: 9, w: 10, seed: 28, boil: .3 }, lo(29, { boil: .6 }));
+    fill(C.f, [[384, 306], [410, 303], [404, 390], [384, 392]], { col: K_.pink, p: .8, gap: 6, w: 8, seed: 30, ang: 1.5, boil: .3 });
+    fill(C.f, [[462, 296], [488, 293], [488, 380], [468, 382]], { col: K_.pink, p: .8, gap: 6, w: 8, seed: 31, ang: 1.5, boil: .3 });
+    line(C.l, [[436, 300], [436, 386]], lo(32, { w: 4, boil: .6 }));
+    part(C, [[374, 392], [498, 378], [498, 404], [374, 418]], { col: K_.brown, p: .8, gap: 7, w: 9, seed: 33, boil: .3 }, lo(34, { w: 5, boil: .6 }));
+    [[386, 388, K_.red], [410, 384, K_.pink], [436, 382, K_.yellow], [462, 378, K_.red], [486, 374, K_.pink]].forEach(([x, y, c], i) => dab(C.f, x, y - 6, 9, { col: c, p: .9, seed: 40 + i, boil: .3 }));
+  },
+  banana(C) {
+    const trunk = tube([[150, 438], [152, 330], [157, 214]], 44, 30);
+    part(C, trunk, { col: K_.ochre, p: .7, gap: 8, w: 10, ang: 1.5, seed: 1, boil: .5 }, lo(2, { boil: .6 }));
+    for (let i = 0; i < 5; i++) line(C.f, [[134 + i * 7, 430], [140 + i * 6, 230]], lo(3 + i, { col: K_.brown, w: 3, p: .45, boil: .5 }));
+    const leaf = (base, tip, wid, seed) => { const [bx, by] = base, [tx, ty] = tip, dx = tx - bx, dy = ty - by, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L;
+      const pts = []; for (let i = 0; i <= 10; i++) { const u = i / 10, w = Math.sin(Math.PI * Math.pow(u, .8)) * wid * (1 + .12 * Math.sin(u * 19 + seed)); pts.push([bx + dx * u + nx * w, by + dy * u + ny * w]); }
+      for (let i = 10; i >= 0; i--) { const u = i / 10, w = Math.sin(Math.PI * Math.pow(u, .8)) * wid * .9; pts.push([bx + dx * u - nx * w, by + dy * u - ny * w]); }
+      part(C, smooth(pts.filter((_, k) => k % 2 === 0), 4), { col: seed % 2 ? K_.leaf : K_.green, p: .75, gap: 9, w: 11, ang: Math.atan2(dy, dx) + 1.2, seed, boil: .7 }, lo(seed + 1, { w: 5, boil: .8 }));
+      line(C.l, [[bx, by], [bx + dx * .9, by + dy * .9]], lo(seed + 2, { col: K_.green, w: 4, p: .8, boil: .8 })); };
+    leaf([157, 220], [24, 150], 34, 10); leaf([158, 214], [276, 128], 34, 20); leaf([157, 216], [120, 20], 30, 30); leaf([160, 214], [230, 26], 28, 40); leaf([156, 226], [40, 280], 26, 50);
+    [[170, 248], [184, 258], [168, 266], [183, 276], [170, 286]].forEach(([x, y], i) => part(C, ellipse(x, y, 14, 7, 20, 0, TAU, .5), { col: K_.yellow, p: .9, gap: 5, w: 6, seed: 60 + i }, lo(70 + i, { w: 3.5 })));
+    part(C, ellipse(176, 312, 11, 17, 20), { col: K_.red, p: .85, gap: 5, w: 6, seed: 80 }, lo(81, { w: 4 }));
+  },
+  fence(C) {
+    const rail = (y, s) => part(C, [[0, y], [1000, y - 4], [1000, y + 14], [0, y + 18]], { col: K_.ochre, p: .65, gap: 7, w: 9, ang: .2, seed: s, boil: .3 }, lo(s + 1, { w: 4.5, boil: .5 }));
+    rail(46, 1); rail(86, 3);
+    for (let i = 0; i < 19; i++) { const x = 8 + i * 54 + (hash(i) - .5) * 6; if (x > 110 && x < 240) continue; const top = 14 + hash(i + 4) * 8;
+      part(C, [[x, 124], [x, top + 14], [x + 15, top], [x + 30, top + 14], [x + 30, 124]], { col: K_.ochre, p: .32, gap: 9, w: 10, ang: 1.4, seed: 10 + i, boil: .3 }, lo(40 + i, { w: 4.5, boil: .6 })); }
+    [[108, 124, 8], [242, 124, 9]].forEach(([x, y, s]) => part(C, [[x, y], [x, 6], [x + 14, 6], [x + 14, y]], { col: K_.brown, p: .85, gap: 6, w: 8, ang: 1.5, seed: 70 + s, boil: .3 }, lo(80 + s, { w: 4.5, boil: .6 })));
+  },
+  nek(C, pose = "diam") {
+    const arm = (sh, el, hd, seed) => { const t = tube([sh, el, hd], 30, 26); part(C, t, { col: K_.lilac, p: .75, gap: 8, w: 10, ang: .8, seed }, lo(seed + 1));
+      part(C, handCircle(hd[0], hd[1], 14, seed + 2), { col: K_.peach, p: .55, gap: 6, w: 7, seed: seed + 3 }, lo(seed + 4, { w: 4.5 })); };
+    part(C, handCircle(135, 50, 24, 1), { col: K_.grey, p: .7, gap: 7, w: 9, seed: 2, ang: 1 }, lo(3));
+    part(C, ellipse(135, 118, 62, 56), { col: K_.grey, p: .7, gap: 8, w: 10, seed: 4, ang: 1.1 }, null);
+    // lengan kiri (di belakang badan)
+    arm([82, 196], [70, 240], [62, 282], 10);
+    // kain batik + kaki
+    [[110, 392], [160, 392]].forEach(([x, y], i) => part(C, ellipse(x, y, 22, 9), { col: K_.brown, p: .9, gap: 5, w: 7, seed: 20 + i }, lo(22 + i, { w: 4.5 })));
+    const sarong = [[78, 296], [66, 386], [204, 386], [192, 296]];
+    part(C, sarong, { col: K_.brown, p: .78, gap: 8, w: 10, ang: .4, seed: 24 }, lo(25));
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) dab(C.f, 86 + c * 26 + (r % 2) * 13, 312 + r * 20, 5, { col: K_.ochre, p: 1, seed: 30 + r * 5 + c });
+    // kebaya ungu muda dengan renda di bawah
+    const body = smooth([[70, 300], [62, 226], [86, 184], [135, 170], [184, 184], [208, 226], [200, 300]], 5, false); body.push([70, 300]);
+    part(C, body, { col: K_.lilac, p: .72, gap: 9, w: 11, ang: .7, seed: 50, cross: true, crossP: .35 }, lo(51));
+    for (let i = 0; i < 9; i++) line(C.l, ellipse(76 + i * 15, 300, 7, 6, 10, 0, Math.PI), lo(52 + i, { w: 3.5 }));
+    // selendang oranye
+    part(C, tube([[104, 180], [150, 238], [194, 292]], 28, 22), { col: K_.orange, p: .85, gap: 7, w: 9, ang: -.6, seed: 62 }, lo(63));
+    // lengan kanan: diam / melambai (dua gambar kunci bergantian)
+    if (pose === "diam") arm([188, 196], [202, 240], [212, 282], 70);
+    else { const k = pose === "lambaiA" ? 0 : 1; arm([188, 196], [228, 150 + k * 4], [236 + k * 14, 96 + k * 2], 70);
+      line(C.l, [[262 + k * 12, 70], [272 + k * 12, 60]], lo(80, { w: 4 })); line(C.l, [[266 + k * 12, 92], [280 + k * 12, 90]], lo(81, { w: 4 })); }
+    // leher, wajah, rambut depan
+    part(C, [[124, 160], [146, 160], [146, 180], [124, 180]], { col: K_.peach, p: .55, gap: 6, w: 7, seed: 90 }, null);
+    part(C, ellipse(135, 126, 54, 50), { col: K_.peach, p: .5, gap: 9, w: 11, ang: .5, seed: 91 }, null);
+    line(C.l, ellipse(135, 126, 54, 50, 34, -.1, Math.PI + .1), lo(92));
+    const hair = smooth([[81, 122], [86, 84], [110, 66], [135, 62], [160, 66], [184, 84], [189, 122], [172, 100], [135, 90], [98, 100]], 4);
+    part(C, hair, { col: K_.grey, p: .75, gap: 7, w: 9, ang: 1, seed: 93 }, null);
+    line(C.l, smooth([[81, 122], [98, 100], [135, 90], [172, 100], [189, 122]], 5, false), lo(94, { w: 5 }));
+    line(C.l, [[110, 72], [118, 86]], lo(95, { w: 3, p: .6 })); line(C.l, [[150, 70], [158, 84]], lo(96, { w: 3, p: .6 }));
+    [[113, 132], [157, 132]].forEach(([x, y], i) => { dab(C.f, x, y, 5.5, { col: K_.ink, p: 1, seed: 100 + i }); dab(C.l, x + 2, y - 2, 2, { col: K_.white, p: 1, seed: 102 + i });
+      line(C.l, handCircle(x, y - 1, 16, 104 + i), lo(106 + i, { w: 4 })); });
+    line(C.l, [[129, 131], [141, 131]], lo(108, { w: 4 }));
+    dab(C.f, 100, 154, 10, { col: K_.pink, sq: .7, seed: 110 }); dab(C.f, 170, 154, 10, { col: K_.pink, sq: .7, seed: 111 });
+    line(C.l, smooth([[120, 158], [135, 168], [150, 158]], 5, false), lo(112, { w: 5 }));
+    dab(C.f, 81, 144, 5, { col: K_.yellow, p: 1, seed: 113 }); dab(C.f, 189, 144, 5, { col: K_.yellow, p: 1, seed: 114 });
+  },
+  kelinci(C, pose = "duduk") {
+    const hop = pose === "lompat";
+    const earL = hop ? ellipse(118, 72, 22, 62, 36, 0, TAU, -.9) : ellipse(152, 66, 22, 62, 36, 0, TAU, -.22);
+    const earR = hop ? ellipse(150, 52, 22, 62, 36, 0, TAU, -.55) : ellipse(216, 60, 22, 62, 36, 0, TAU, .2);
+    const inL = hop ? ellipse(118, 74, 10, 44, 24, 0, TAU, -.9) : ellipse(152, 70, 10, 44, 24, 0, TAU, -.22);
+    const inR = hop ? ellipse(150, 54, 10, 44, 24, 0, TAU, -.55) : ellipse(216, 64, 10, 44, 24, 0, TAU, .2);
+    part(C, earL, { col: K_.white, p: .6, gap: 9, w: 10, seed: 1 }, lo(2)); fill(C.f, inL, { col: K_.pink, p: .8, gap: 6, w: 8, seed: 3 });
+    part(C, earR, { col: K_.white, p: .6, gap: 9, w: 10, seed: 4 }, lo(5)); fill(C.f, inR, { col: K_.pink, p: .8, gap: 6, w: 8, seed: 6 });
+    part(C, handCircle(74, hop ? 286 : 300, 30, 7), { col: K_.white, p: .8, gap: 7, w: 9, seed: 8 }, lo(9));
+    const body = hop ? smooth([[92, 320], [96, 260], [130, 216], [186, 206], [242, 226], [262, 282], [236, 330], [150, 338]], 6)
+                     : smooth([[96, 350], [86, 290], [110, 226], [170, 202], [236, 216], [266, 272], [262, 332], [238, 352]], 6);
+    part(C, body, { col: K_.grey, p: .28, gap: 11, w: 12, ang: 1.1, seed: 10 }, lo(11));
+    if (hop) { part(C, tube([[120, 316], [86, 348], [60, 360]], 30, 24), { col: K_.grey, p: .25, gap: 9, w: 10, seed: 12 }, lo(13));
+      part(C, tube([[220, 320], [238, 350], [250, 362]], 22, 18), { col: K_.grey, p: .25, gap: 9, w: 10, seed: 14 }, lo(15)); }
+    else { part(C, ellipse(122, 346, 46, 18), { col: K_.grey, p: .25, gap: 8, w: 10, seed: 12 }, lo(13));
+      [[178, 352], [224, 352]].forEach(([x, y], i) => part(C, ellipse(x, y, 23, 12), { col: K_.white, p: .5, gap: 6, w: 8, seed: 14 + i }, lo(16 + i, { w: 5 }))); }
+    const hx = hop ? 192 : 190, hy = hop ? 150 : 162;
+    part(C, ellipse(hx, hy, 80, 70), { col: K_.white, p: .55, gap: 10, w: 11, seed: 20 }, lo(21));
+    if (hop) [[hx - 26, hy - 4], [hx + 26, hy - 4]].forEach(([x, y], i) => line(C.l, ellipse(x, y + 4, 10, 8, 12, Math.PI, TAU), lo(22 + i, { w: 5 })));
+    else [[hx - 25, hy - 2], [hx + 25, hy - 2]].forEach(([x, y], i) => { dab(C.f, x, y, 9, { col: K_.ink, p: 1, seed: 22 + i }); dab(C.l, x + 3, y - 3, 3.2, { col: K_.white, p: 1, seed: 24 + i }); });
+    dab(C.f, hx, hy + 20, 7, { col: K_.pink, p: .95, seed: 26, sq: .75 });
+    line(C.l, smooth([[hx - 12, hy + 34], [hx - 6, hy + 38], [hx, hy + 28], [hx + 6, hy + 38], [hx + 12, hy + 34]], 4, false), lo(27, { w: 4 }));
+    dab(C.f, hx - 44, hy + 22, 13, { col: K_.pink, sq: .7, seed: 28 }); dab(C.f, hx + 44, hy + 22, 13, { col: K_.pink, sq: .7, seed: 29 });
+    [[-1, -4], [-1, 6], [1, -4], [1, 6]].forEach(([s, dy], i) => line(C.l, [[hx + s * 30, hy + 22 + dy], [hx + s * 62, hy + 18 + dy * 2]], lo(30 + i, { w: 2.6, p: .55 })));
+  },
+  wortel(C, ox = 0, oy = 0, s = 1) {
+    const T = (pts) => pts.map(([x, y]) => [ox + x * s, oy + y * s]);
+    [[[50, 28], [26, 4]], [[52, 28], [56, 0]], [[54, 28], [80, 8]]].forEach((l, i) => line(C.l, T(l), lo(70 + i, { col: K_.green, w: 7, p: .95 })));
+    const body = T(smooth([[32, 30], [70, 26], [64, 72], [52, 104], [44, 74]], 5));
+    part(C, body, { col: K_.orange, p: .9, gap: 7, w: 9, ang: 1.3, seed: 75 }, lo(76, { w: 5 }));
+    [[38, 46, 50], [44, 64, 54], [46, 82, 52]].forEach(([x, y, x2], i) => line(C.l, T([[x, y], [x2, y]]), lo(77 + i, { w: 3, p: .7 })));
+  },
+  ring(C, full) { if (full) dab(C.f, 25, 25, 15, { col: K_.orange, p: .95, seed: 3 }); line(C.l, handCircle(25, 25, 17, 4), lo(5, { col: K_.orange, w: 5.5, p: .95, taper: 0 })); },
+  tunas(C) {
+    line(C.l, smooth([[100, 196], [98, 150], [102, 112]], 5, false), lo(1, { col: K_.green, w: 7, p: .95 }));
+    const lf = (pts, s) => part(C, smooth(pts, 5), { col: K_.leaf, p: .85, gap: 7, w: 9, ang: .9, seed: s }, lo(s + 1, { w: 4.5 }));
+    lf([[100, 132], [68, 120], [40, 92], [76, 96]], 10); lf([[102, 118], [128, 92], [166, 74], [140, 108]], 20);
+    line(C.l, [[96, 128], [60, 102]], lo(30, { col: K_.green, w: 3, p: .7 })); line(C.l, [[106, 114], [150, 84]], lo(31, { col: K_.green, w: 3, p: .7 }));
+  },
+  tulip(C) {
+    DRAW.batang(C);
+    const cup = smooth([[78, 70], [96, 50], [120, 72], [144, 50], [162, 70], [160, 120], [120, 150], [80, 120]], 5);
+    part(C, cup, { col: K_.pink, p: .85, gap: 8, w: 10, ang: 1.1, seed: 30, cross: true, crossP: .45 }, lo(31));
+    fill(C.f, smooth([[100, 120], [120, 78], [140, 120], [120, 146]], 4), { col: K_.red, p: .7, gap: 6, w: 8, seed: 32, ang: 1.4 });
+    line(C.l, smooth([[120, 74], [116, 110], [120, 146]], 4, false), lo(33, { w: 3.5, p: .7 }));
+  },
+  kupu(C, pose) {
+    const k = pose === "buka" ? 1 : .32;
+    const W = (cx, cy, rx, ry, rot, col, s) => part(C, ellipse(50 + (cx - 50) * k, cy, rx * k, ry, 24, 0, TAU, rot * k), { col, p: .9, gap: 5, w: 7, seed: s }, lo(s + 1, { w: 3.5 }));
+    W(26, 30, 22, 18, -.4, K_.orange, 1); W(74, 30, 22, 18, .4, K_.orange, 3); W(32, 56, 14, 12, .3, K_.yellow, 5); W(68, 56, 14, 12, -.3, K_.yellow, 7);
+    line(C.l, [[50, 22], [50, 66]], lo(9, { w: 6.5 })); line(C.l, [[50, 22], [42, 8]], lo(10, { w: 2.5 })); line(C.l, [[50, 22], [58, 8]], lo(11, { w: 2.5 }));
+  },
+  asap(C) { part(C, handCircle(40, 40, 28, 2), { col: K_.grey, p: .35, gap: 8, w: 9, seed: 3, ang: 1.2 }, lo(4, { col: K_.grey, w: 4, p: .55 })); },
+  kelopak(C, col) { dab(C.f, 20, 20, 13, { col, p: .95, seed: 2, sq: .7 }); },
+  // ---------- gelembung permintaan ----------
+  bubble(C, Hb = 270) {
+    const k = Hb / 270;
+    const pts = smooth([[30, 30], [170, 18], [310, 30], [322, 110 * k], [310, 200 * k], [180, 212 * k], [92, 208 * k], [40, 252 * k], [58, 204 * k], [28, 196 * k], [18, 110 * k]], 5);
+    part(C, pts, null, lo(1, { w: 5.5 }));
+  },
+  bubbleH(C) {   // gelembung layar hitung: ekor di kiri, menunjuk ke hewan
+    const pts = smooth([[64, 22], [244, 12], [428, 24], [448, 190], [430, 356], [244, 368], [66, 354], [50, 274], [4, 300], [48, 230], [44, 120]], 5);
+    part(C, pts, null, lo(1, { w: 6 }));
+  },
+  // ---------- hewan (ruang gambar 360×360, kaki di bawah) ----------
+  ayam(C) {
+    const tail = (cx, cy, rot, col, s) => part(C, ellipse(cx, cy, 22, 52, 28, 0, TAU, rot), { col, p: .85, gap: 7, w: 9, seed: s, ang: rot + 1.4 }, lo(s + 1));
+    tail(60, 178, -1.1, K_.ochre, 3); tail(78, 150, -.7, K_.orange, 1); tail(102, 136, -.35, K_.red, 5);
+    [[150, 300], [206, 300]].forEach(([x, y], i) => {
+      line(C.l, [[x, y], [x - 2, 344]], lo(10 + i, { col: K_.orange, w: 8, p: .95 }));
+      line(C.l, [[x - 24, 352], [x - 2, 342], [x + 22, 352]], lo(12 + i, { col: K_.orange, w: 7, p: .95 }));
+    });
+    const body = smooth([[70, 220], [96, 160], [170, 140], [250, 160], [300, 220], [280, 290], [190, 318], [100, 300]], 6);
+    part(C, body, { col: K_.white, p: .7, gap: 10, w: 11, ang: 1.1, seed: 20 }, lo(21));
+    part(C, smooth([[120, 220], [170, 196], [236, 212], [222, 262], [160, 270]], 5), { col: K_.peach, p: .6, gap: 8, w: 10, ang: .4, seed: 22 }, lo(23));
+    [0, 1, 2].forEach(i => line(C.l, smooth([[150 + i * 22, 236 - i * 2], [168 + i * 22, 250], [190 + i * 22, 254]], 4, false), lo(24 + i, { w: 3.5, p: .6 })));
+    part(C, smooth([[208, 84], [222, 52], [248, 64], [266, 44], [292, 62], [300, 92], [214, 100]], 4), { col: K_.red, p: .9, gap: 6, w: 8, ang: 1.4, seed: 30 }, lo(31));
+    part(C, handCircle(252, 130, 54, 32), { col: K_.white, p: .7, gap: 9, w: 10, ang: .9, seed: 33 }, lo(34));
+    part(C, [[298, 112], [346, 130], [298, 148]], { col: K_.orange, p: .95, gap: 6, w: 8, ang: .3, seed: 35 }, lo(36, { w: 5 }));
+    part(C, ellipse(294, 172, 11, 18, 20), { col: K_.red, p: .9, gap: 5, w: 7, seed: 37 }, lo(38, { w: 4 }));
+    dab(C.f, 266, 116, 8.5, { col: K_.ink, p: 1, seed: 39 }); dab(C.l, 269, 112, 3, { col: K_.white, p: 1, seed: 40 });
+    dab(C.f, 240, 150, 12, { col: K_.pink, sq: .7, seed: 41 });
+  },
+  kambing(C) {
+    [[118, 290], [242, 290]].forEach(([x, y], i) => part(C, tube([[x, y], [x, 346]], 30, 26), { col: K_.grey, p: .55, gap: 7, w: 9, ang: 1.5, seed: 1 + i * 2 }, lo(2 + i * 2)));
+    part(C, ellipse(180, 262, 128, 70), { col: K_.white, p: .55, gap: 10, w: 11, ang: 1.1, seed: 10 }, lo(11));
+    for (let i = 0; i < 7; i++) line(C.l, handCircle(86 + i * 31, 236 + (i % 2) * 22, 10, 12 + i), lo(20 + i, { w: 3.5, p: .5 }));
+    [[146, 306], [214, 306]].forEach(([x, y], i) => { part(C, tube([[x, y], [x, 344]], 32, 28), { col: K_.white, p: .55, gap: 7, w: 9, ang: 1.5, seed: 30 + i * 2 }, lo(31 + i * 2));
+      part(C, ellipse(x, 348, 17, 9, 18), { col: K_.brown, p: .9, gap: 5, w: 7, seed: 36 + i }, lo(38 + i, { w: 4 })); });
+    [[[150, 74], [134, 36], [108, 20], [94, 36]], [[210, 74], [226, 36], [252, 20], [266, 36]]].forEach((h_, i) =>
+      part(C, tube(smooth(h_, 4, false), 22, 9), { col: K_.ochre, p: .85, gap: 6, w: 8, ang: .8, seed: 40 + i * 2 }, lo(41 + i * 2)));
+    [[84, 112, .35], [276, 112, -.35]].forEach(([x, y, r], i) => { part(C, ellipse(x, y, 44, 18, 28, 0, TAU, r), { col: K_.white, p: .6, gap: 7, w: 9, seed: 50 + i * 2 }, lo(51 + i * 2));
+      fill(C.f, ellipse(x + (i ? -4 : 4), y + 2, 26, 8, 20, 0, TAU, r), { col: K_.pink, p: .8, gap: 5, w: 7, seed: 55 + i }); });
+    const head = smooth([[118, 96], [140, 64], [180, 56], [220, 64], [242, 96], [236, 160], [214, 214], [180, 228], [146, 214], [124, 160]], 5);
+    part(C, head, { col: K_.white, p: .6, gap: 9, w: 10, ang: .9, seed: 60 }, lo(61));
+    part(C, smooth([[168, 222], [192, 222], [182, 254]], 3), { col: K_.grey, p: .75, gap: 6, w: 8, ang: 1.5, seed: 62 }, lo(63, { w: 5 }));
+    part(C, ellipse(180, 190, 44, 28, 30), { col: K_.peach, p: .7, gap: 7, w: 9, seed: 64 }, lo(65, { w: 5 }));
+    dab(C.f, 166, 184, 4.5, { col: K_.ink, p: 1, seed: 66 }); dab(C.f, 194, 184, 4.5, { col: K_.ink, p: 1, seed: 67 });
+    line(C.l, smooth([[166, 202], [180, 208], [194, 202]], 4, false), lo(68, { w: 4 }));
+    [[150, 132], [210, 132]].forEach(([x, y], i) => { dab(C.f, x, y, 9, { col: K_.ink, p: 1, seed: 70 + i }); dab(C.l, x + 3, y - 3, 3.2, { col: K_.white, p: 1, seed: 72 + i }); });
+    dab(C.f, 132, 166, 11, { col: K_.pink, sq: .7, seed: 74 }); dab(C.f, 228, 166, 11, { col: K_.pink, sq: .7, seed: 75 });
+  },
+  bebek(C) {
+    [[150, 306], [206, 306]].forEach(([x, y], i) => { line(C.l, [[x, y], [x, 334]], lo(1 + i, { col: K_.orange, w: 8 }));
+      part(C, [[x - 26, 352], [x, 330], [x + 26, 352], [x, 346]], { col: K_.orange, p: .9, gap: 6, w: 8, seed: 3 + i }, lo(5 + i, { w: 5 })); });
+    const body = smooth([[34, 190], [74, 214], [120, 198], [200, 190], [290, 220], [302, 270], [250, 316], [140, 322], [74, 292], [52, 240]], 6);
+    part(C, body, { col: K_.yellow, p: .8, gap: 10, w: 11, ang: 1.1, seed: 10, cross: true, crossP: .3 }, lo(11));
+    part(C, smooth([[118, 242], [170, 216], [236, 232], [214, 280], [150, 286]], 5), { col: K_.ochre, p: .7, gap: 8, w: 10, ang: .4, seed: 12 }, lo(13));
+    [0, 1].forEach(i => line(C.l, smooth([[150 + i * 26, 250], [172 + i * 26, 262], [196 + i * 26, 264]], 4, false), lo(14 + i, { w: 3.5, p: .6 })));
+    part(C, handCircle(246, 136, 58, 20), { col: K_.yellow, p: .8, gap: 9, w: 10, ang: .9, seed: 21 }, lo(22));
+    line(C.l, [[238, 80], [230, 58]], lo(23, { w: 5 })); line(C.l, [[250, 78], [256, 56]], lo(24, { w: 5 }));
+    part(C, smooth([[288, 140], [326, 128], [352, 140], [338, 160], [294, 164]], 4), { col: K_.orange, p: .9, gap: 6, w: 8, ang: .2, seed: 25 }, lo(26));
+    line(C.l, [[296, 151], [340, 149]], lo(27, { w: 3.5 }));
+    dab(C.f, 264, 122, 8.5, { col: K_.ink, p: 1, seed: 28 }); dab(C.l, 267, 118, 3, { col: K_.white, p: 1, seed: 29 });
+    dab(C.f, 236, 160, 12, { col: K_.orange, sq: .7, p: .6, seed: 30 });
+  },
+  sapi(C) {
+    const kaki = (x, y, s) => { part(C, tube([[x, y], [x, 344]], 32, 30), { col: K_.white, p: .55, gap: 7, w: 9, ang: 1.5, seed: s }, lo(s + 1));
+      part(C, ellipse(x, 348, 18, 9, 18), { col: K_.brown, p: .9, gap: 5, w: 7, seed: s + 2 }, lo(s + 3, { w: 4 })); };
+    kaki(108, 290, 1); kaki(252, 290, 5);
+    part(C, ellipse(180, 262, 136, 72), { col: K_.white, p: .5, gap: 10, w: 11, ang: 1.1, seed: 10 }, lo(11));
+    fill(C.f, smooth([[78, 232], [104, 214], [132, 226], [130, 262], [98, 274], [76, 258]], 5), { col: K_.brown, p: .85, gap: 7, w: 9, seed: 12 });
+    fill(C.f, smooth([[232, 270], [262, 258], [290, 274], [282, 304], [246, 306]], 5), { col: K_.brown, p: .85, gap: 7, w: 9, seed: 13 });
+    kaki(146, 306, 20); kaki(214, 306, 25);
+    [[[140, 76], [124, 52], [128, 30]], [[220, 76], [236, 52], [232, 30]]].forEach((h_, i) =>
+      part(C, tube(smooth(h_, 4, false), 20, 9), { col: K_.ochre, p: .85, gap: 6, w: 8, ang: .8, seed: 30 + i * 2 }, lo(31 + i * 2)));
+    [[76, 110, .3], [284, 110, -.3]].forEach(([x, y, r], i) => { part(C, ellipse(x, y, 44, 20, 28, 0, TAU, r), { col: K_.white, p: .6, gap: 7, w: 9, seed: 40 + i * 2 }, lo(41 + i * 2));
+      fill(C.f, ellipse(x + (i ? -4 : 4), y + 2, 26, 9, 20, 0, TAU, r), { col: K_.pink, p: .8, gap: 5, w: 7, seed: 45 + i }); });
+    const head = smooth([[116, 84], [150, 58], [210, 58], [244, 84], [242, 150], [222, 200], [138, 200], [118, 150]], 5);
+    part(C, head, { col: K_.white, p: .55, gap: 9, w: 10, ang: .9, seed: 50 }, lo(51));
+    fill(C.f, smooth([[192, 66], [226, 68], [240, 98], [218, 116], [196, 96]], 5), { col: K_.brown, p: .85, gap: 6, w: 8, seed: 52 });
+    line(C.l, smooth([[134, 236], [180, 252], [226, 236]], 5, false), lo(53, { col: K_.red, w: 10, p: .95 }));
+    part(C, smooth([[166, 250], [194, 250], [202, 280], [158, 280]], 3), { col: K_.yellow, p: .95, gap: 6, w: 8, seed: 54 }, lo(55, { w: 4.5 }));
+    part(C, ellipse(180, 200, 68, 40, 36), { col: K_.pink, p: .75, gap: 8, w: 10, seed: 56 }, lo(57));
+    [[156, 198], [204, 198]].forEach(([x, y], i) => fill(C.f, ellipse(x, y, 8, 11, 16), { col: K_.ink, p: .95, gap: 4, w: 6, seed: 58 + i }));
+    line(C.l, smooth([[162, 222], [180, 228], [198, 222]], 4, false), lo(60, { w: 4 }));
+    [[148, 128], [212, 128]].forEach(([x, y], i) => { dab(C.f, x, y, 9, { col: K_.ink, p: 1, seed: 62 + i }); dab(C.l, x + 3, y - 3, 3.2, { col: K_.white, p: 1, seed: 64 + i }); });
+  },
+  // ---------- benda (ruang gambar 100×100) ----------
+  jagung(C) {
+    part(C, smooth([[50, 6], [66, 20], [70, 50], [62, 82], [50, 94], [38, 82], [30, 50], [34, 20]], 5), { col: K_.yellow, p: .9, gap: 8, w: 10, ang: 1.4, seed: 1 }, lo(2));
+    for (let r = 0; r < 8; r++) for (let c = -1; c <= 1; c++) { const y = 16 + r * 9, wdt = r < 1 || r > 6 ? 0 : 1; if (Math.abs(c) > wdt) continue;
+      dab(C.f, 50 + c * 10 + (r % 2) * 2, y, 3, { col: K_.ochre, p: .95, seed: 10 + r * 3 + c }); }
+    const leaf = (pts, s) => part(C, smooth(pts, 4), { col: s % 2 ? K_.green : K_.leaf, p: .85, gap: 7, w: 9, ang: 1.3, seed: s }, lo(s + 1));
+    leaf([[50, 98], [26, 88], [14, 54], [20, 32], [34, 62], [48, 84]], 41); leaf([[50, 98], [74, 88], [86, 54], [80, 32], [66, 62], [52, 84]], 44);
+  },
+  apel(C) {
+    line(C.l, smooth([[50, 30], [48, 18], [54, 6]], 4, false), lo(1, { col: K_.brown, w: 8 }));
+    part(C, smooth([[54, 16], [70, 4], [88, 10], [72, 22]], 4), { col: K_.green, p: .9, gap: 6, w: 8, ang: .4, seed: 2 }, lo(3, { w: 4.5 }));
+    const body = smooth([[50, 28], [70, 20], [88, 34], [92, 60], [80, 86], [62, 96], [50, 92], [38, 96], [20, 86], [8, 60], [12, 34], [30, 20]], 5);
+    part(C, body, { col: K_.red, p: .9, gap: 8, w: 10, ang: 1.1, seed: 5, cross: true, crossP: .35 }, lo(6));
+    dab(C.l, 28, 46, 5.5, { col: K_.white, p: .9, sq: 1.7, seed: 7 });
+  },
+  roti(C) {
+    const loaf = smooth([[8, 56], [12, 34], [34, 22], [66, 22], [88, 34], [92, 56], [88, 90], [12, 90]], 5);
+    part(C, loaf, { col: K_.ochre, p: .85, gap: 8, w: 10, ang: 1.1, seed: 1, cross: true, crossP: .3 }, lo(2));
+    part(C, smooth([[20, 58], [50, 50], [80, 58], [80, 84], [20, 84]], 4), { col: K_.peach, p: .7, gap: 7, w: 9, ang: .3, seed: 3 }, lo(4, { w: 4.5 }));
+    [[28, 38], [46, 32], [64, 36]].forEach(([x, y], i) => line(C.l, [[x, y], [x + 10, y + 8]], lo(5 + i, { col: K_.brown, w: 5 })));
+  },
+  kubis(C) {
+    part(C, handCircle(50, 56, 34, 3), { col: K_.leaf, p: .85, gap: 8, w: 10, ang: 1.1, seed: 1, cross: true, crossP: .3 }, lo(2));
+    line(C.l, smooth([[50, 24], [44, 56], [50, 90]], 4, false), lo(3, { col: K_.green, w: 5 }));
+    [[[48, 40], [30, 52]], [[52, 40], [70, 52]], [[46, 62], [26, 74]], [[54, 62], [74, 74]]].forEach((l, i) => line(C.l, l, lo(4 + i, { col: K_.green, w: 3.5 })));
+    const leaf = (pts, s) => part(C, smooth(pts, 4), { col: K_.green, p: .85, gap: 7, w: 9, ang: 1.2, seed: s }, lo(s + 1));
+    leaf([[26, 90], [8, 66], [12, 34], [30, 44], [32, 72]], 20); leaf([[74, 90], [92, 66], [88, 34], [70, 44], [68, 72]], 22);
+  },
+  // ---------- bunga di petak (240×320) ----------
+  batang(C) {
+    line(C.l, smooth([[120, 318], [118, 230], [122, 140]], 5, false), lo(1, { col: K_.green, w: 7.5, p: .95 }));
+    const lf = (pts, s) => part(C, smooth(pts, 5), { col: K_.leaf, p: .85, gap: 8, w: 10, ang: 1.2, seed: s }, lo(s + 1, { w: 4.5 }));
+    lf([[118, 300], [70, 260], [52, 200], [100, 240]], 10); lf([[122, 290], [170, 250], [186, 196], [138, 232]], 20);
+  },
+  aster(C) {
+    DRAW.batang(C);
+    for (let i = 0; i < 9; i++) { const a = i / 9 * TAU - Math.PI / 2;
+      part(C, ellipse(120 + Math.cos(a) * 44, 100 + Math.sin(a) * 44, 30, 15, 22, 0, TAU, a), { col: K_.lilac, p: .85, gap: 6, w: 8, ang: a + 1.6, seed: 30 + i }, lo(40 + i, { w: 4.5 })); }
+    part(C, handCircle(120, 100, 24, 5), { col: K_.yellow, p: .95, gap: 6, w: 8, seed: 50, cross: true, crossP: .4 }, lo(51, { w: 5, col: K_.orange }));
+    [[112, 94], [126, 92], [118, 108], [130, 106]].forEach(([x, y], i) => dab(C.f, x, y, 3.5, { col: K_.orange, p: 1, seed: 60 + i }));
+  },
+  matahariBunga(C) {
+    DRAW.batang(C);
+    for (let i = 0; i < 14; i++) { const a = i / 14 * TAU;
+      part(C, ellipse(120 + Math.cos(a) * 50, 96 + Math.sin(a) * 50, 30, 12, 20, 0, TAU, a), { col: K_.yellow, p: .9, gap: 6, w: 8, ang: a + 1.6, seed: 30 + i }, lo(50 + i, { w: 4 })); }
+    part(C, handCircle(120, 96, 34, 7), { col: K_.brown, p: .9, gap: 7, w: 9, seed: 70, cross: true, crossP: .5 }, lo(71));
+    for (let i = 0; i < 9; i++) dab(C.f, 104 + (i % 3) * 16 + (Math.floor(i / 3) % 2) * 4, 80 + Math.floor(i / 3) * 16, 3.5, { col: K_.ochre, p: 1, seed: 80 + i });
+  },
+  mawar(C) {
+    DRAW.batang(C);
+    part(C, smooth([[70, 92], [84, 56], [120, 44], [158, 56], [172, 92], [156, 132], [120, 146], [84, 132]], 5), { col: K_.pink, p: .85, gap: 8, w: 10, ang: 1.1, seed: 30, cross: true, crossP: .4 }, lo(31));
+    const spi = []; for (let i = 0; i <= 44; i++) { const u = i / 44, a = u * TAU * 2.2, r = 5 + u * 36; spi.push([120 + Math.cos(a) * r, 94 + Math.sin(a) * r * .85]); }
+    line(C.l, spi, lo(32, { col: K_.red, w: 5, p: .85 }));
+    line(C.l, smooth([[78, 110], [96, 136], [124, 142]], 4, false), lo(33, { w: 4, p: .7 }));
+  },
+  // ---------- hiasan panen raya ----------
+  pelangi(C) {
+    const cols = [K_.red, K_.orange, K_.yellow, K_.leaf, K_.lilac], cx = 450, cy = 430, R0 = 410, bw = 44;
+    cols.forEach((col, i) => { const r1 = R0 - i * bw, r2 = r1 - bw;
+      fill(C.f, [...ellipse(cx, cy, r1, r1, 48, Math.PI, TAU), ...ellipse(cx, cy, r2, r2, 48, Math.PI, TAU).reverse()], { col, p: .8, gap: 8, w: 10, ang: 1.5, seed: 10 + i, boil: .5 }); });
+    line(C.l, ellipse(cx, cy, R0, R0, 64, Math.PI, TAU), lo(1, { w: 5, boil: .5 }));
+    line(C.l, ellipse(cx, cy, R0 - 5 * bw, R0 - 5 * bw, 48, Math.PI, TAU), lo(2, { w: 5, boil: .5 }));
+    [[60, 410], [840, 410]].forEach(([x, y], i) => part(C, smooth([[x - 60, y + 30], [x - 50, y - 6], [x - 14, y - 30], [x + 26, y - 26], [x + 60, y - 4], [x + 66, y + 30]], 5),
+      { col: K_.white, p: .9, gap: 8, w: 10, seed: 20 + i, boil: .5 }, { w: 4, seed: 22 + i, col: K_.lilac, p: .5 }));
+  },
+  kolam(C) {
+    part(C, ellipse(140, 62, 126, 44, 40), { col: K_.blue, p: .75, gap: 9, w: 11, ang: .15, seed: 1, cross: true, crossP: .3 }, lo(2));
+    [[92, 50, 34], [170, 76, 26]].forEach(([x, y, r], i) => line(C.l, smooth([[x - r, y], [x, y - 5], [x + r, y]], 4, false), lo(3 + i, { col: K_.white, w: 5, p: .95 })));
+    part(C, ellipse(204, 56, 30, 12, 24), { col: K_.green, p: .85, gap: 6, w: 8, seed: 5 }, lo(6, { w: 4 }));
+    dab(C.f, 200, 50, 8, { col: K_.pink, p: 1, seed: 7 });
+    for (let i = 0; i < 8; i++) { const a = Math.PI * (.06 + i * .125), x = 140 + Math.cos(a) * 128, y = 64 + Math.sin(a) * 46 + 4;
+      part(C, ellipse(x, y, 20 - (i % 2) * 5, 11, 16), { col: K_.grey, p: .75, gap: 5, w: 7, seed: 20 + i }, lo(30 + i, { w: 4 })); }
+  },
+  // ---------- tombol, keranjang, gundukan ----------
+  main(C) {
+    part(C, handCircle(200, 200, 176, 3), { col: K_.orange, p: .85, gap: 11, w: 13, seed: 1, cross: true, crossP: .45 }, lo(2, { w: 9 }));
+    fill(C.f, handCircle(166, 158, 92, 4, 0, 30), { col: K_.yellow, p: .55, gap: 9, w: 11, seed: 5, ang: .9 });
+    part(C, smooth([[150, 112], [160, 104], [296, 190], [296, 210], [160, 296], [150, 288]], 3), { col: K_.white, p: .95, gap: 7, w: 9, seed: 6 }, lo(7, { w: 8 }));
+  },
+  keranjangBelakang(C) {   // 680×340
+    part(C, tube(smooth([[96, 126], [150, 40], [340, 18], [530, 40], [584, 126]], 6, false), 24, 24), { col: K_.ochre, p: .8, gap: 7, w: 9, ang: .3, seed: 1 }, lo(2));
+    part(C, ellipse(340, 124, 312, 34, 48), { col: K_.brown, p: .9, gap: 9, w: 11, ang: .2, seed: 3, cross: true, crossP: .5 }, lo(4));
+  },
+  keranjang(C) {   // bagian depan, di atas isi keranjang
+    const body = [...ellipse(340, 124, 310, 34, 32, 0, Math.PI), [74, 326], [606, 326]];
+    part(C, body, { col: K_.ochre, p: .75, gap: 10, w: 12, ang: .2, seed: 10 }, lo(11));
+    for (let i = 1; i < 4; i++) { const u = i / 4, y = lerp(160, 326, u), x0 = lerp(36, 74, u), x1 = lerp(644, 606, u);
+      line(C.l, [[x0 + 6, y], [x1 - 6, y + 2]], lo(12 + i, { col: K_.brown, w: 4.5, p: .75 })); }
+    for (let i = 1; i < 9; i++) { const u = i / 9, xt = lerp(36, 644, u), xb = lerp(74, 606, u);
+      line(C.l, [[xt, 150 + 10 * Math.sin(u * Math.PI)], [xb, 322]], lo(20 + i, { col: K_.brown, w: 4, p: .6 })); }
+    part(C, tube(ellipse(340, 124, 316, 34, 32, 0, Math.PI), 30, 30), { col: K_.brown, p: .85, gap: 8, w: 10, ang: .3, seed: 40 }, lo(41));
+  },
+  gundukan(C) {   // 300×100
+    fill(C.f, ellipse(150, 62, 138, 32, 30), { col: K_.ink, p: .6, gap: 7, w: 9, seed: 1, ang: .3 });
+    fill(C.f, ellipse(150, 52, 110, 16, 24), { col: K_.ochre, p: .45, gap: 6, w: 8, seed: 2, ang: .2 });
+    line(C.l, ellipse(150, 62, 138, 32, 30, .1, Math.PI - .1), lo(3, { w: 4.5, p: .8 }));
+  },
+};
+
+/* ================= latar tiap layar: kertas, langit cat air, bukit, rumput ================= */
+function bukit(F, L, gy, s = 0) {
+  const hill = []; for (let x = -40; x <= 1040; x += 40) hill.push([x, gy - 40 - 60 * Math.max(0, Math.sin((x + 140 + s * 90) / 300 * Math.PI)) - 18 * hash(x + s)]);
+  fill(F, [...hill, [1040, gy + 30], [-40, gy + 30]], { col: K_.leaf, p: .5, gap: 13, w: 13, ang: 1.2, seed: 5 + s, boil: 0, over: 8 });
+  line(L, smooth(hill.filter((_, i) => i % 2 === 0), 6, false), { w: 6, seed: 6 + s, col: K_.green, p: .7, boil: 0 });
+}
+function rumput(F, L, gy, H, s = 0) {
+  const gtop = []; for (let x = -40; x <= 1040; x += 50) gtop.push([x, gy + 10 * Math.sin(x * .013 + s) + 8 * hash(x + 9 + s)]);
+  fill(F, [...gtop, [1040, H + 30], [-40, H + 30]], { col: K_.green, p: .55, gap: 13, w: 14, ang: 1.25, seed: 11 + s, boil: 0, over: 10, cross: true, crossP: .35 });
+  line(L, gtop, { w: 7, seed: 12 + s, col: K_.green, p: .95, boil: 0 });
+}
+function jumput(L, x, y, i) { line(L, [[x - 9, y + 7], [x - 4, y - 12], [x + 2, y + 5], [x + 8, y - 11], [x + 13, y + 7]], { w: 4, seed: 80 + i, col: K_.green, p: .9, boil: 0 }); }
+function bungaKecil(F, L, x, y, c, i) {
+  line(L, [[x, y + 30], [x + 2, y + 6]], { w: 4.5, col: K_.green, seed: 120 + i, boil: 0 });
+  for (let k = 0; k < 5; k++) { const a = k / 5 * TAU; dab(F, x + Math.cos(a) * 10, y + Math.sin(a) * 10, 7, { col: c, p: .9, seed: 130 + i * 5 + k, boil: 0 }); }
+  dab(F, x, y, 5, { col: K_.orange, p: .95, seed: 150 + i, boil: 0 });
+}
+function langit(Wc, gy) {   // sapuan cat air: pita lebar, tepi bergelombang, goresan bulu kuas tipis
+  const g = Wc.g; g.fillStyle = "#000";
+  for (let b = 0; b < 8; b++) { const y0 = -40 + b * (gy / 7.4), hh = gy / 4.2; g.beginPath();
+    for (let x = -20; x <= 1020; x += 20) g.lineTo(sx(x), sy(y0 + 4 * Math.sin(x * .05 + b) + 3 * hash(x + b * 7)));
+    for (let x = 1020; x >= -20; x -= 20) g.lineTo(sx(x), sy(y0 + hh + 4 * Math.sin(x * .043 + b * 2) + 3 * hash(x * 3 + b)));
+    g.closePath(); g.globalAlpha = (.26 + .08 * hash(b * 3.3)) * (1 - b * .07); g.fill(); }
+  for (let i = 0; i < 26; i++) { const y = hash(i * 7.7) * gy * .95; g.globalAlpha = .06; g.lineWidth = ws(2 + hash(i) * 3); g.strokeStyle = "#000"; g.beginPath(); g.moveTo(sx(-10), sy(y)); g.lineTo(sx(1010), sy(y + 6 * (hash(i + 1) - .5))); g.stroke(); }
+  g.globalAlpha = 1;
+}
+function judul(F, L, teks, cx, cy, size, col) {   // huruf krayon, tiap huruf sedikit miring
+  const px = ws(size), font = `900 ${px}px "Trebuchet MS","Arial Rounded MT Bold","Nunito",system-ui,sans-serif`;
+  F.g.font = font; L.g.font = font;
+  const chars = [...teks]; let lebar = chars.map(ch => F.g.measureText(ch).width);
+  const total0 = lebar.reduce((a, b) => a + b, 0), sc = Math.min(1, ws(900) / total0); lebar = lebar.map(w => w * sc);
+  let x = sx(cx) - total0 * sc / 2; const y = sy(cy);
+  chars.forEach((ch, i) => { const cw = lebar[i], rot = (hash(i * 3.7 + size) - .5) * .16, dy = (hash(i * 1.9 + size) - .5) * px * .08;
+    [[F.g, 0], [F.g, 1], [L.g, 2]].forEach(([g, m]) => { g.save(); g.translate(x + cw / 2, y + dy); g.rotate(rot); g.scale(sc, sc); g.textAlign = "center"; g.textBaseline = "middle";
+      if (m === 0) { g.fillStyle = K_.brown; g.globalAlpha = .55; g.fillText(ch, ws(size * .035), ws(size * .05)); }
+      else if (m === 1) { g.fillStyle = col; g.globalAlpha = .95; g.fillText(ch, 0, 0); }
+      else { g.strokeStyle = K_.ink; g.lineJoin = "round"; g.lineWidth = ws(size * (size < 80 ? .045 : .07)); g.globalAlpha = .85; g.strokeText(ch, 0, 0); }
+      g.restore(); });
+    x += cw; });
+}
+function rampung(F, L, Wc, pw, ph) {
+  const out = layer(pw, ph);
+  if (GLX) { GLX.begin(pw, ph, true); GLX.crayon(F.c); GLX.crayon(L.c, [17, 5]); GLX.wash(Wc.c); GLX.finish(false); out.g.drawImage(GLX.canvas, 0, 0); }
+  else { out.g.fillStyle = "#f4efe3"; out.g.fillRect(0, 0, pw, ph); out.g.globalAlpha = .5; out.g.drawImage(Wc.c, 0, 0); out.g.globalAlpha = 1; out.g.drawImage(F.c, 0, 0); out.g.drawImage(L.c, 0, 0); }
+  return out.c;
+}
+function latarMulai(pw, ph) {
+  const H = 1000 * ph / pw, F = layer(pw, ph), L = layer(pw, ph), Wc = layer(pw, ph), gy = H * .46;
+  bukit(F, L, gy, 2); rumput(F, L, gy, H, 2);
+  for (let i = 0; i < 18; i++) { const x = 30 + hash(i * 2.3) * 940, y = gy + 50 + hash(i * 4.1) * (H * .95 - gy - 50);
+    if (x > 250 && x < 750 && y > H * .6) continue; bungaKecil(F, L, x, y, [K_.pink, K_.yellow, K_.red, K_.white, K_.lilac][i % 5], 300 + i); }
+  for (let i = 0; i < 14; i++) jumput(L, 20 + hash(i * 6.1) * 960, gy + 30 + hash(i * 1.3) * (H - gy - 60), 400 + i);
+  judul(F, L, "Kebun Ceria", 500, H * .135, 132, K_.orange);
+  judul(F, L, "bersama Nek Asih", 500, H * .222, 50, K_.green);
+  langit(Wc, gy);
+  return rampung(F, L, Wc, pw, ph);
+}
+function computePlots(H) {   // 12 petak: 4 kolom × 3 baris, petak 0 di kiri bawah
+  const L = 45, R = 955, T = H * .595, B = H * .97, gap = 12, cw = (R - L - gap * 3) / 4, ch = (B - T - gap * 2) / 3; const out = [];
+  for (let i = 0; i < 12; i++) { const row = 2 - Math.floor(i / 4), col = i % 4; const x = L + col * (cw + gap), y = T + row * (ch + gap);
+    out.push({ x, y, w: cw, h: ch, cx: x + cw / 2, my: y + ch * .8, rx: cw * .42, ry: ch * .17 }); }
+  return out;
+}
+function latarKebun(pw, ph) {
+  const H = 1000 * ph / pw, F = layer(pw, ph), L = layer(pw, ph), Wc = layer(pw, ph);
+  const gy = H * .07 + 452;   // tanah tepat di kaki rumah, berapa pun tinggi layar
+  bukit(F, L, gy); rumput(F, L, gy, H);
+  // jalan setapak dari pintu ke celah pagar
+  const fy = H * .425 + 124, door = 330;
+  const path = smooth([[door - 26, gy - 4], [door + 26, gy - 4], [door + 10, gy + (fy - gy) * .45], [262, fy + 20], [96, fy + 20], [door - 70, gy + (fy - gy) * .5]], 6);
+  fill(F, path, { col: K_.ochre, p: .7, gap: 10, w: 12, ang: .4, seed: 7, boil: 0, cross: true, crossP: .4 });
+  line(L, smooth([[door - 26, gy - 4], [door - 70, gy + (fy - gy) * .5], [96, fy + 20]], 6, false), { w: 5, seed: 8, boil: 0, p: .8 });
+  line(L, smooth([[door + 26, gy - 4], [door + 10, gy + (fy - gy) * .45], [262, fy + 20]], 6, false), { w: 5, seed: 9, boil: 0, p: .8 });
+  for (let i = 0; i < 7; i++) { const u = (i + .5) / 7, x = lerp(door, 180, u) + (hash(i + 40) - .5) * 40, y = lerp(gy + 20, fy, u);
+    line(L, handCircle(x, y, 9 + hash(i) * 5, 200 + i), { w: 3.5, seed: 210 + i, boil: 0, p: .55, col: K_.brown }); }
+  // bedeng kebun dengan bingkai papan
+  const bt = H * .57, bb = H * .988;
+  fill(F, [[22, bt], [978, bt - 4], [980, bb], [20, bb]], { col: K_.ochre, p: .85, gap: 8, w: 10, ang: .1, seed: 13, boil: 0 });
+  fill(F, [[44, bt + 20], [956, bt + 16], [958, bb - 18], [42, bb - 16]], { col: K_.brown, p: .78, gap: 10, w: 12, ang: .5, seed: 14, boil: 0, cross: true, crossP: .5 });
+  line(L, [[22, bt], [978, bt - 4], [980, bb], [20, bb], [22, bt]], { w: 6.5, seed: 15, boil: 0 });
+  line(L, [[44, bt + 20], [956, bt + 16], [958, bb - 18], [42, bb - 16], [44, bt + 20]], { w: 4.5, seed: 16, boil: 0, p: .7 });
+  computePlots(H).forEach((q, i) => {
+    fill(F, ellipse(q.cx, q.my, q.rx, q.ry, 30), { col: K_.ink, p: .55, gap: 7, w: 9, seed: 20 + i, ang: .3, boil: 0 });
+    fill(F, ellipse(q.cx, q.my - q.ry * .35, q.rx * .82, q.ry * .55, 24), { col: K_.ochre, p: .45, gap: 6, w: 8, seed: 40 + i, ang: .2, boil: 0 });
+    line(L, ellipse(q.cx, q.my, q.rx, q.ry, 30, .1, Math.PI - .1), { w: 4.5, seed: 60 + i, boil: 0, p: .8 });
+  });
+  for (let i = 0; i < 30; i++) { const x = 10 + i * 34 + hash(i) * 20, y = gy + 40 + hash(i + 3) * (H * .16); if (y > H * .55) continue; jumput(L, x, y, i); }
+  const fl = [[60, H * .53, K_.pink], [930, H * .52, K_.yellow], [960, H * .45, K_.pink], [30, H * .46, K_.yellow]];
+  for (let i = 0; i < 9; i++) { const x = 420 + hash(i * 3.1) * 540, y = gy + 50 + hash(i * 5.7) * (H * .425 - gy - 40); fl.push([x, y, [K_.pink, K_.yellow, K_.red, K_.white][i % 4]]); }
+  fl.forEach(([x, y, c], i) => bungaKecil(F, L, x, y, c, i));
+  langit(Wc, gy);
+  return rampung(F, L, Wc, pw, ph);
+}
+function latarHitung(pw, ph) {
+  const H = 1000 * ph / pw, F = layer(pw, ph), L = layer(pw, ph), Wc = layer(pw, ph), gy = H * .3;
+  bukit(F, L, gy, 3); rumput(F, L, gy, H, 3);
+  // ladang: bingkai papan, tanah gembur, alur tanam
+  const bt = H * .55, bb = H * .98;
+  fill(F, [[22, bt], [978, bt - 4], [980, bb], [20, bb]], { col: K_.ochre, p: .85, gap: 8, w: 10, ang: .1, seed: 13, boil: 0 });
+  fill(F, [[44, bt + 20], [956, bt + 16], [958, bb - 18], [42, bb - 16]], { col: K_.brown, p: .78, gap: 10, w: 12, ang: .5, seed: 14, boil: 0, cross: true, crossP: .5 });
+  line(L, [[22, bt], [978, bt - 4], [980, bb], [20, bb], [22, bt]], { w: 6.5, seed: 15, boil: 0 });
+  line(L, [[44, bt + 20], [956, bt + 16], [958, bb - 18], [42, bb - 16], [44, bt + 20]], { w: 4.5, seed: 16, boil: 0, p: .7 });
+  for (let i = 1; i < 6; i++) { const y = lerp(bt + 20, bb - 18, i / 6); line(L, smooth([[70, y], [500, y + 8 * Math.sin(i * 1.7)], [930, y - 4]], 6, false), { w: 3.5, seed: 30 + i, boil: 0, p: .4 }); }
+  for (let i = 0; i < 12; i++) { const kiri = i % 2 === 0, x = kiri ? 30 + hash(i * 3.3) * 110 : 860 + hash(i * 3.3) * 110, y = gy + 70 + hash(i * 7.1) * (bt - gy - 120);
+    if (i < 6) bungaKecil(F, L, x, y, [K_.pink, K_.yellow, K_.red][i % 3], 500 + i); else jumput(L, x, y, 520 + i); }
+  langit(Wc, gy);
+  return rampung(F, L, Wc, pw, ph);
+}
+
+/* ================= aset: semua gambar dibuat sekali saat memuat ================= */
+// [kunci, lebar, tinggi (unit tampil terbesar), gambar, boil, lebar gambar, tinggi gambar, perlu di layar mulai]
+const DAFTAR = [
+  ["kelinci", 440, 440, c => DRAW.kelinci(c, "duduk"), 1, 340, 370, 1],
+  ["nek", 320, 450, c => DRAW.nek(c, "diam"), 1, 280, 400, 1],
+  ["ayam", 440, 440, c => DRAW.ayam(c), 1, 360, 360, 1],
+  ["tulip", 240, 320, c => DRAW.tulip(c), 1, 240, 320, 1],
+  ["matahariBunga", 240, 320, c => DRAW.matahariBunga(c), 1, 240, 320, 1],
+  ["main", 400, 400, c => DRAW.main(c), 1, 400, 400, 1],
+  ["kelinciLompat", 440, 440, c => DRAW.kelinci(c, "lompat"), 1, 340, 370],
+  ["kambing", 440, 440, c => DRAW.kambing(c), 1, 360, 360],
+  ["bebek", 440, 440, c => DRAW.bebek(c), 1, 360, 360],
+  ["sapi", 440, 440, c => DRAW.sapi(c), 1, 360, 360],
+  ["nekA", 320, 450, c => DRAW.nek(c, "lambaiA"), 1, 280, 400],
+  ["nekB", 320, 450, c => DRAW.nek(c, "lambaiB"), 1, 280, 400],
+  ["wortel", 300, 300, c => DRAW.wortel(c, 2, 0, .92), 1, 100, 100],
+  ["jagung", 300, 300, c => DRAW.jagung(c), 1, 100, 100],
+  ["apel", 300, 300, c => DRAW.apel(c), 1, 100, 100],
+  ["roti", 300, 300, c => DRAW.roti(c), 1, 100, 100],
+  ["kubis", 300, 300, c => DRAW.kubis(c), 1, 100, 100],
+  ["aster", 240, 320, c => DRAW.aster(c), 1],
+  ["mawar", 240, 320, c => DRAW.mawar(c), 1],
+  ["tunas", 200, 200, c => DRAW.tunas(c), 1],
+  ["matahari", 200, 200, c => DRAW.sun(c), 1],
+  ["awan", 300, 130, c => DRAW.cloud(c), .6],
+  ["rumah", 580, 470, c => DRAW.house(c), 1],
+  ["pisang", 300, 440, c => DRAW.banana(c), .7],
+  ["pagar", 1000, 130, c => DRAW.fence(c), 1],
+  ["gelembung", 340, 270, c => DRAW.bubble(c, 270), 1],
+  ["gelembung2", 340, 340, c => DRAW.bubble(c, 340), 1],
+  ["gelembungH", 460, 380, c => DRAW.bubbleH(c), 1],
+  ["cincin", 50, 50, c => DRAW.ring(c, false), 1],
+  ["cincinPenuh", 50, 50, c => DRAW.ring(c, true), 1],
+  ["keranjangBelakang", 680, 340, c => DRAW.keranjangBelakang(c), .6],
+  ["keranjang", 680, 340, c => DRAW.keranjang(c), .6],
+  ["gundukan", 300, 100, c => DRAW.gundukan(c), .5],
+  ["kupuBuka", 140, 112, c => DRAW.kupu(c, "buka"), 1, 100, 80],
+  ["kupuTutup", 140, 112, c => DRAW.kupu(c, "tutup"), 1, 100, 80],
+  ["asap", 80, 80, c => DRAW.asap(c), 1],
+  ["pelangi", 900, 450, c => DRAW.pelangi(c), .5],
+  ["kolam", 280, 120, c => DRAW.kolam(c), 1],
+  ["kpPink", 40, 40, c => DRAW.kelopak(c, K_.pink), 1], ["kpYel", 40, 40, c => DRAW.kelopak(c, K_.yellow), 1],
+  ["kpRed", 40, 40, c => DRAW.kelopak(c, K_.red), 1], ["kpLeaf", 40, 40, c => DRAW.kelopak(c, K_.leaf), 1], ["kpLilac", 40, 40, c => DRAW.kelopak(c, K_.lilac), 1],
+];
+const SPR = {}, BD = {};
+const LATAR = { mulai: latarMulai, kebun: latarKebun, hitung: latarHitung };
+let DPR = 1, ukuranLatar = "";
+const ASET = { p: 0, siap: false, onProg: null };
+let awalSiap; ASET.awal = new Promise(r => awalSiap = r);
+const keUrl = (cv) => new Promise(res => cv.toBlob(b => res(b ? URL.createObjectURL(b) : "")));
+async function buatLatar(nama) {
+  const pw = Math.max(2, Math.round(stage.clientWidth * DPR)), ph = Math.max(2, Math.round(stage.clientHeight * DPR));
+  KP = pw / 1000; ZK = 1; OX = 0; OY = 0; BOIL.step = 0; BOIL.amp = 0;
+  const url = await keUrl(LATAR[nama](pw, ph));
+  if (BD[nama]) URL.revokeObjectURL(BD[nama]);
+  BD[nama] = url; return url;
+}
+async function siapkanAset() {
+  DPR = Math.min(2, devicePixelRatio || 1);
+  KP0 = stage.clientWidth * DPR / 1000; TOOTH_SCALE = Math.max(1, DPR * .7);
+  try { GLX = makeGL(); } catch (e) { GLX = null; }
+  const total = DAFTAR.length + 3; let n = 0;
+  const maju = () => { ASET.p = ++n / total; if (ASET.onProg) ASET.onProg(ASET.p); };
+  const buat = async (d) => { try { SPR[d[0]] = await sprite(d[1], d[2], d[3], d[4] ?? 1, d[5] ?? d[1], d[6] ?? d[2]); } catch (e) { SPR[d[0]] = ""; } maju(); };
+  const latar = async (nama) => { try { await buatLatar(nama); } catch (e) { BD[nama] = ""; } maju(); };
+  try {
+    for (const d of DAFTAR) if (d[7]) await buat(d);
+    await latar("mulai");
+  } finally { awalSiap(); }
+  for (const d of DAFTAR) if (!d[7]) await buat(d);
+  await latar("kebun"); await latar("hitung");
+  ukuranLatar = stage.clientWidth + "x" + stage.clientHeight;
+  stage.style.setProperty("--ring", `url("${SPR.cincin}")`); stage.style.setProperty("--ringF", `url("${SPR.cincinPenuh}")`);
+  ASET.siap = true;
+}
+// HP diputar / jendela berubah ukuran: gambar ulang latar supaya tidak gepeng
+let antreLatar = Promise.resolve();
+function gambarUlangLatar() {
+  antreLatar = antreLatar.then(async () => {
+    if (!ASET.siap) return;
+    const key = stage.clientWidth + "x" + stage.clientHeight; if (key === ukuranLatar) return; ukuranLatar = key;
+    for (const nama of ["mulai", "kebun", "hitung"]) { try { await buatLatar(nama); } catch (e) {} }
+    const bd = stage.querySelector(".scene > .bd"); if (bd && BD[screen]) bd.style.backgroundImage = `url("${BD[screen]}")`;
+  });
+}
+// gambar = elemen sprite yang mengisi wadahnya; tiga varian "boil" bergantian 12× per detik lewat CSS
+const sp = (k, cls = "full") => `<div class="spr ${cls}" style="background-image:url('${SPR[k] || ""}')"></div>`;
+function setSpr(el, k) { if (el && el._k !== k) { el._k = k; el.style.backgroundImage = `url('${SPR[k] || ""}')`; } }
+const ART = new Proxy({}, { get: (_, k) => () => sp(k) });
+const ARTBUNGA = { tulip: ART.tulip, aster: ART.aster, matahari: ART.matahariBunga, mawar: ART.mawar };
+
+/* ---------- audio ---------- */
+const A = {
+  ctx: null, buf: {}, raw: {}, teks: {}, voice: null, idVoice: null, queue: Promise.resolve(), gen: 0, loaded: 0, total: 0,
+  async prefetch(onProgress) {
+    let ids = [];
+    try { const n = await (await fetch("audio/naskah.json")).json(); ids = n.baris.map(b => b.id); n.baris.forEach(b => this.teks[b.id] = b.text); } catch (e) { return; }
+    this.total = ids.length;
+    let i = 0;
+    const worker = async () => { while (i < ids.length) { const id = ids[i++];
+      try { const r = await fetch(`audio/${id}.mp3`); if (r.ok) this.raw[id] = await r.arrayBuffer(); } catch (e) {}
+      this.loaded++; onProgress && onProgress(this.loaded / this.total); } };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+  },
+  unlock() {
+    if (!this.ctx) {
+      const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+      this.ctx = new C();
+      this.vGain = this.ctx.createGain(); this.vGain.gain.value = CFG.volSuara; this.vGain.connect(this.ctx.destination);
+      this.fGain = this.ctx.createGain(); this.fGain.gain.value = CFG.volEfek; this.fGain.connect(this.ctx.destination);
+    }
+    if (this.ctx.state === "suspended") this.ctx.resume();
+    // suara cadangan: TTS bawaan perangkat berbahasa Indonesia, untuk klip yang belum ada
+    if (window.speechSynthesis && !this.ttsPrimed) {
+      this.ttsPrimed = true;
+      const pickVoice = () => { this.idVoice = speechSynthesis.getVoices().find(v => /^id([-_]|$)/i.test(v.lang)) || null; };
+      pickVoice(); speechSynthesis.addEventListener?.("voiceschanged", pickVoice);
+      try { speechSynthesis.speak(new SpeechSynthesisUtterance("")); } catch (e) {}   // iOS: buka izin di ketukan pertama
+    }
+  },
+  speak(id) {
+    const text = this.teks[id];
+    if (!text || !this.idVoice || !window.speechSynthesis) return null;
+    return new Promise(res => {
+      const u = new SpeechSynthesisUtterance(text); u.voice = this.idVoice; u.lang = this.idVoice.lang; u.rate = 0.9; u.pitch = 1.1;
+      const done = () => { clearTimeout(t); res(); }; const t = setTimeout(done, 1500 + text.length * 120);
+      u.onend = done; u.onerror = done; this.utter = u; speechSynthesis.speak(u);
+    });
+  },
+  async decode(id) {
+    if (this.buf[id]) return this.buf[id];
+    if (!this.ctx || !this.raw[id]) return null;
+    try { this.buf[id] = await this.ctx.decodeAudioData(this.raw[id].slice(0)); } catch (e) { this.buf[id] = null; }
+    return this.buf[id];
+  },
+  // putar satu klip suara; resolve saat selesai. Klip yang hilang tidak boleh membuat game macet.
+  async play(id, gain) {
+    const b = await this.decode(id);
+    if (this.ctx && this.ctx.state !== "running") { try { this.ctx.resume(); } catch (e) {} }
+    talking(true);
+    // Audio yang tertahan (HP/iframe tanpa izin suara) tidak pernah memicu onended: jangan menunggunya.
+    if (!b || this.ctx.state !== "running") { const p = this.speak(id); await (p || wait(b ? Math.min(b.duration, 4) : 0.6)); talking(false); return; }
+    return new Promise(res => {
+      const s = this.ctx.createBufferSource(); s.buffer = b;
+      if (gain) { const g = this.ctx.createGain(); g.gain.value = gain; s.connect(g); g.connect(this.vGain); } else s.connect(this.vGain);
+      let selesai = false;
+      const fin = () => { if (selesai) return; selesai = true; clearTimeout(jaga);
+        if (this.voice === s) { this.voice = null; talking(false); } if (this.voiceRes === fin) this.voiceRes = null; res(); };
+      const jaga = setTimeout(fin, (b.duration + 0.5) * 1000);   // pengaman: selesai juga kalau audio berhenti di tengah jalan
+      this.voice = s; this.voiceRes = fin; s.onended = fin;
+      s.start();
+    });
+  },
+  async clip(id, gain = 1) {   // klip efek (suara hewan): tidak memotong / dipotong ucapan
+    const b = await this.decode(id); if (!b) return;
+    const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; g.gain.value = gain * CFG.volSuara / CFG.volEfek;
+    s.connect(g); g.connect(this.fGain); s.start();
+  },
+  stop() { this.gen++; if (this.utter && window.speechSynthesis) { this.utter = null; speechSynthesis.cancel(); } if (this.voice) { try { this.voice.onended = null; this.voice.stop(); } catch (e) {} this.voice = null; }
+    const r = this.voiceRes; this.voiceRes = null; if (r) r();   // ucapan yang dipotong tetap selesai, supaya tidak ada yang menunggu selamanya
+    talking(false); this.queue = Promise.resolve(); },
+  // ucapan baru menghentikan ucapan lama
+  say(id) { this.stop(); const g = this.gen; return this.queue = this.play(id).then(() => g === this.gen); },
+  // angka hitungan diantrikan, tidak saling memotong
+  enqueue(id, gap = CFG.jedaAntarAngka) { const g = this.gen;
+    return this.queue = this.queue.then(() => g === this.gen ? this.play(id).then(() => wait(gap)) : null); },
+  idle() { return this.queue; },
+  // ---- efek suara sintetis ----
+  tone(freq, t0, dur, type = "sine", vol = .35, slide = 0) {
+    if (!this.ctx) return; const c = this.ctx, o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0;
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(this.fGain); o.start(t); o.stop(t + dur + 0.05);
+  },
+  pop() { this.tone(520, 0, .12, "sine", .4, 1.8); },
+  ting() { this.tone(1320, 0, .5, "triangle", .25); this.tone(1980, .05, .4, "sine", .12); },
+  tap() { this.tone(300, 0, .08, "sine", .15, 1.3); },
+  whoosh() { this.tone(260, 0, .35, "triangle", .12, 2.2); },
+  oops() { this.tone(330, 0, .18, "sine", .2, .8); this.tone(300, .16, .2, "sine", .16, .85); },
+  chime() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, i * .09, .45, "triangle", .28)); },
+  bloom() { [784, 988, 1175, 1568].forEach((f, i) => this.tone(f, i * .07, .6, "sine", .18)); this.tone(392, 0, .5, "triangle", .12, 1.5); },
+  fanfare() { [523, 659, 784, 659, 784, 1047].forEach((f, i) => this.tone(f, i * .14, .5, "triangle", .3)); },
+};
+function talking(on) { document.querySelectorAll("[data-nek]").forEach(el => el.classList.toggle("talk", on)); }
+
+/* ---------- efek visual ---------- */
+let stage;
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function stageXY(e) { const r = stage.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+function ripple(e) { const [x, y] = stageXY(e); const r = h(`<div class="ripple" style="left:${x}px;top:${y}px"></div>`); stage.appendChild(r); setTimeout(() => r.remove(), 500); }
+const KELOPAK = ["kpPink", "kpYel", "kpRed", "kpLeaf", "kpLilac"];
+function burst(x, y, n = 12, jenis = KELOPAK) {   // kelopak krayon berhamburan
+  for (let i = 0; i < n; i++) {
+    const p = h(`<div class="particle spr" style="background-image:url('${SPR[pick(jenis)] || ""}')"></div>`);
+    p.style.left = x + "px"; p.style.top = y + "px"; stage.appendChild(p);
+    const ang = Math.random() * Math.PI * 2, d = 40 + Math.random() * 90, rot = Math.random() * 540 - 270;
+    p.animate([{ transform: "translate(-50%,-50%) rotate(0deg) scale(1)", opacity: 1 },
+      { transform: `translate(calc(-50% + ${Math.cos(ang) * d * .7}px), calc(-50% + ${Math.sin(ang) * d * .7 - 10}px)) rotate(${rot * .6}deg) scale(.9)`, opacity: 1, offset: .4 },
+      { transform: `translate(calc(-50% + ${Math.cos(ang) * d}px), calc(-50% + ${Math.sin(ang) * d + 40}px)) rotate(${rot}deg) scale(.5)`, opacity: 0 }],
+      { duration: 900 + Math.random() * 400, easing: "steps(13)" }).onfinish = () => p.remove();
+  }
+}
+function centerOf(el) { const r = el.getBoundingClientRect(), s = stage.getBoundingClientRect(); return [r.left - s.left + r.width / 2, r.top - s.top + r.height / 2]; }
+
+// gerak 12 fps: semua yang digerakkan kode melangkah seperti film gambar tangan
+const anims = new Set();
+let sceneTimers = [];
+function detak() {
+  const t = performance.now() / 1000;
+  if (stage && !RM) stage.dataset.b = Math.floor(t * 12) % 3;   // garis "mendidih": tiga varian bergantian
+  anims.forEach(a => { try { if (a(t) === false) anims.delete(a); } catch (e) { anims.delete(a); } });
+}
+function lambai(n, dur = 1.6) {   // Nek Asih melambai: dua gambar tangan bergantian
+  const s0 = n.querySelector(".spr"), t0 = performance.now() / 1000; n._lambai = true;
+  anims.add(t => { const u = t - t0; if (u >= dur || !n.isConnected) { setSpr(s0, "nek"); n._lambai = false; return false; }
+    setSpr(s0, Math.floor(u * 6) % 2 ? "nekB" : "nekA"); });
+}
+
+/* ---------- tata letak ---------- */
+let HU = 2164;   // tinggi panggung dalam unit (lebar panggung = 1000 unit)
+function layout() {
+  const W = window.innerWidth, H = window.innerHeight;
+  const w = Math.min(W, H * 0.62);       // kolom tegak; HP dimiringkan → kolom di tengah
+  stage.style.width = w + "px";
+  stage.style.setProperty("--u", (w / 100) + "px");
+}
+function ukur() { HU = 1000 * stage.clientHeight / Math.max(1, stage.clientWidth); }
+const U = (n) => `calc(var(--u)*${(n / 10).toFixed(2)})`;
+const posU = (x, y, w, h_) => `left:${(x / 10).toFixed(2)}%;top:${(y / HU * 100).toFixed(2)}%;width:${U(w)};height:${U(h_)}`;
+
+/* ---------- layar: mulai ---------- */
+let screen = "";
+let idleTimer = null;
+function clearIdle() { clearTimeout(idleTimer); idleTimer = null; }
+function show(el, name) { clearIdle(); A.stop(); anims.clear(); sceneTimers.forEach(t => clearInterval(t)); sceneTimers = [];
+  stage.innerHTML = ""; stage.appendChild(el); screen = name; window.__game.screen = name; }
+
+function layarMulai() {
+  ukur();
+  const el = h(`<div class="scene start">
+    <div class="bd" style="background-image:url('${BD.mulai || ""}')"></div>
+    <div class="abs sway" style="left:6%;top:30%;width:${U(300)};height:${U(300)}">${ART.kelinci()}</div>
+    <div class="abs" data-nek style="left:34%;top:26%;width:${U(320)};height:${U(450)}">${ART.nek()}</div>
+    <div class="abs sway" style="left:66%;top:34%;width:${U(280)};height:${U(280)};animation-delay:-1.3s">${ART.ayam()}</div>
+    <div class="abs sway" style="left:8%;top:56%;width:${U(180)};height:${U(240)};animation-delay:-.6s">${ART.tulip()}</div>
+    <div class="abs sway" style="left:74%;top:56%;width:${U(180)};height:${U(240)};animation-delay:-2s">${ART.matahariBunga()}</div>
+    <div class="play" aria-label="Main">${ART.main()}</div>
+    <div class="loadbar"><i></i></div></div>`);
+  show(el, "mulai");
+  const nek = $("[data-nek]", el);
+  sceneTimers.push(setInterval(() => { if (!nek._lambai && screen === "mulai") lambai(nek); }, 7000));
+  setTimeout(() => screen === "mulai" && lambai(nek), 600);
+  const bar = $(".loadbar i", el), prog = { a: ASET.p, s: 0 };
+  const isi = () => { bar.style.width = ((prog.a + prog.s) / 2 * 100) + "%"; };
+  ASET.onProg = p => { prog.a = p; isi(); }; isi();
+  const pre = A.prefetch(p => { prog.s = p; isi(); });
+  Promise.all([pre, ASET.semua]).then(() => { prog.a = prog.s = 1; isi(); $(".loadbar", el).style.opacity = 0; });
+  let ditekan = false;
+  onTap($(".play", el), async () => {
+    A.unlock(); A.pop();   // pointerdown cukup untuk mouse; untuk sentuhan, A.unlock juga dipanggil saat jari diangkat
+    once($(".play", el), "wiggle");
+    if (ditekan) return; ditekan = true;
+    await Promise.all([ASET.semua, Promise.race([pre, wait(4)])]);   // gambar harus siap; suara jangan ditunggu selamanya
+    if (screen === "mulai") layarKebun(true);
+  });
+}
+
+/* ---------- layar: kebun ---------- */
+function bungaSiklus() { return BUNGA[S.siklus % BUNGA.length]; }
+function layarKebun(pertama = false, baruMekar = false) {
+  ukur(); const Hh = HU, petak = computePlots(Hh), hias = (k) => S.hiasan.includes(k);
+  const el = h(`<div class="scene kebun">
+    <div class="bd" style="background-image:url('${BD.kebun || ""}')"></div>
+    ${hias("pelangi") ? `<div class="abs deco" style="${posU(50, Hh * .01, 900, 450)}">${ART.pelangi()}</div>` : ""}
+    <div class="abs sun bob" style="${posU(720, Hh * .025, 200, 200)}">${ART.matahari()}</div>
+    <div class="cloud" style="top:3%;width:${U(300)};height:${U(130)}">${ART.awan()}</div>
+    <div class="cloud" style="top:12%;width:${U(240)};height:${U(104)};animation-delay:-19s;animation-duration:46s">${ART.awan()}</div>
+    <div class="abs sway-slow" style="${posU(-30, Hh * .12, 300, 440)}">${ART.pisang()}</div>
+    <div class="abs house" style="${posU(140, Hh * .07, 580, 470)}">${ART.rumah()}</div>
+    ${hias("kolam") ? `<div class="abs deco" style="${posU(700, Hh * .335, 280, 120)}">${ART.kolam()}</div>` : ""}
+    <div class="abs nek" data-nek style="${posU(660, Hh * .145, 280, 400)}">${ART.nek()}</div>
+    <div class="abs fence" style="${posU(0, Hh * .425, 1000, 130)}">${ART.pagar()}</div>
+  </div>`);
+  show(el, "kebun");
+  el.addEventListener("pointerdown", ripple);
+  // petak: baris paling bawah dulu, kiri → kanan
+  petak.forEach((q, i) => {
+    const bawah = (q.y + q.h - (q.my - q.ry * .3)) / q.h * 100;
+    const p = h(`<div class="plot" data-idx="${i}" style="left:${q.x / 10}%;top:${q.y / Hh * 100}%;width:${q.w / 10}%;height:${q.h / Hh * 100}%">
+      <div class="plant sway" style="bottom:${bawah.toFixed(1)}%;animation-delay:${(-i * .53).toFixed(2)}s"></div></div>`);
+    const plant = $(".plant", p);
+    // lebar tanaman (% petak): dibatasi tinggi petak supaya bunga tidak menimpa baris di atasnya di HP pendek
+    p._uk = [Math.min(82, q.h * .78 / q.w * 100), Math.min(95, q.h * .75 / q.w * 100)];
+    plant.innerHTML = i < S.mekar ? ARTBUNGA[bungaSiklus()]() : ART.tunas();
+    plant.classList.toggle("mekar", i < S.mekar); ukuranTanaman(p);
+    onTap(p, (e) => { ripple(e); if (plant.classList.contains("mekar")) A.ting(); else A.tap(); once(plant, "wiggle"); });
+    el.appendChild(p);
+  });
+  const house = $(".house", el), nek = $(".nek", el), sun = $(".sun", el);
+  onTap(house, (e) => { ripple(e); A.tap(); once(house, "squash"); });
+  onTap(nek, (e) => { ripple(e); lambai(nek); A.say("sapaan/halo"); });
+  onTap(sun, (e) => { ripple(e); A.ting(); once(sun.firstElementChild, "squash"); const [x, y] = centerOf(sun); burst(x, y, 8, ["kpYel"]); });
+  el.querySelectorAll(".cloud").forEach(c => onTap(c, (e) => { ripple(e); A.whoosh(); once(c.firstElementChild, "squash"); }));
+  sceneTimers.push(setInterval(() => { if (!nek._lambai && !nek.classList.contains("talk") && screen === "kebun") lambai(nek); }, 11000));
+  // asap dari cerobong
+  const cer = [553, Hh * .07 + 28];
+  sceneTimers.push(setInterval(() => { if (document.hidden || screen !== "kebun") return;
+    const p = h(`<div class="asap" style="${posU(cer[0] - 40, cer[1] - 70, 80, 80)}">${ART.asap()}</div>`); el.appendChild(p);
+    const W = stage.clientWidth, dx = (Math.random() - .3) * W * .06, a = p.animate([{ transform: "translate(0,0) scale(.5)", opacity: 0 }, { transform: `translate(${dx * .3}px, ${-W * .03}px) scale(.8)`, opacity: 1, offset: .15 },
+      { transform: `translate(${dx}px, ${-W * .16}px) scale(1.9)`, opacity: 0 }], { duration: 3600, easing: "steps(43)" }); a.onfinish = () => p.remove(); }, 1300));
+  // kupu-kupu (hiasan panen raya)
+  if (hias("kupu")) [0, 1].forEach(k => { const b = h(`<div class="abs kupu" style="left:0;top:0;width:${U(140)};height:${U(112)}">${sp("kupuBuka")}</div>`); el.appendChild(b);
+    const s0 = b.firstElementChild;
+    anims.add(t => { const s = t + k * 9, W = stage.clientWidth, Hp = stage.clientHeight;
+      const x = W * (.45 + .4 * Math.sin(s * .23 + k) * Math.cos(s * .11)) - W * .05, y = Hp * (.5 + .14 * Math.sin(s * .31 + k * 2) + .03 * Math.sin(s * 2.3));
+      b.style.transform = `translate(${x.toFixed(0)}px, ${y.toFixed(0)}px) rotate(${(10 * Math.sin(s * 1.7)).toFixed(1)}deg)`;
+      setSpr(s0, Math.floor(t * 12) % 2 ? "kupuTutup" : "kupuBuka"); }); });
+
+  (async () => {
+    if (pertama) { await A.say("sapaan/halo"); }
+    if (baruMekar) await mekarkan(el);
+    if (screen !== "kebun") return;
+    datangkanTamu(el, pertama);
+  })();
+}
+
+function ukuranTanaman(p) { const pl = $(".plant", p), w = p._uk[pl.classList.contains("mekar") ? 1 : 0];
+  pl.style.width = w.toFixed(1) + "%"; pl.style.left = ((100 - w) / 2).toFixed(1) + "%"; }
+async function mekarkan(el) {
+  const idx = S.mekar; // petak yang mekar sekarang
+  S.mekar++; simpan();
+  const p = el.querySelector(`.plot[data-idx="${idx}"]`); const plant = $(".plant", p);
+  await wait(0.3);
+  plant.innerHTML = ARTBUNGA[bungaSiklus()](); plant.classList.add("mekar"); ukuranTanaman(p);
+  once(plant, "grow"); A.bloom();
+  const [x, y] = centerOf(plant); burst(x, y - 10, 14);
+  if (S.mekar <= 3 || Math.random() < 0.35) await A.say("kebun/mekar"); else await wait(CFG.durasiMekar);
+  if (S.mekar >= CFG.petakPerKebun) await panenRaya(el);
+}
+
+async function panenRaya(el) {
+  A.fanfare();
+  const tamu = h(`<div class="abs" style="left:0;right:0;top:44%;height:${U(200)};display:flex;justify-content:center;gap:${U(10)};z-index:12"></div>`);
+  HEWAN.forEach((hw, i) => { const d = h(`<div style="position:relative;width:${U(180)};height:${U(180)}">${ART[hw.key]()}</div>`);
+    d.style.animation = `hop .5s steps(6) ${i * .1}s 4`; tamu.appendChild(d); });
+  el.appendChild(tamu);
+  for (let i = 0; i < 4; i++) setTimeout(() => burst(stage.clientWidth * (0.2 + Math.random() * 0.6), stage.clientHeight * (0.3 + Math.random() * 0.4), 16), i * 350);
+  await A.say("kebun/penuh");
+  await wait(0.8);
+  const baru = HIASAN[S.siklus % HIASAN.length];
+  if (!S.hiasan.includes(baru)) S.hiasan.push(baru);
+  S.siklus++; S.mekar = 0; simpan();
+  tamu.remove();
+  layarKebun(false, false);
+}
+
+// hewan datang melompat-lompat (kelinci berganti gambar pose saat di udara)
+function masuk(v, hw, dur) {
+  const s0 = v.firstElementChild, t0 = performance.now() / 1000;
+  return new Promise(res => {
+    anims.add(t => {
+      if (!v.isConnected) { res(); return false; }
+      const u = clamp((t - t0) / dur), q = Math.floor(u * dur * 12) / Math.max(1, Math.floor(dur * 12));
+      const ph = (q * 3) % 1, air = u < 1 && ph > .1 && ph < .85;
+      v.style.left = (-40 + 44 * q).toFixed(2) + "%";
+      s0.style.transform = air ? `translateY(${(-Math.sin((ph - .1) / .75 * Math.PI) * 16).toFixed(1)}%)` : (u < 1 ? "scale(1.07,.93)" : "");
+      if (hw.key === "kelinci") setSpr(s0, air ? "kelinciLompat" : "kelinci");
+      if (u >= 1) { res(); return false; }
+    });
+  });
+}
+
+function pilihN() { const [lo, hi] = CFG.rentangN[S.tingkat]; return rnd(lo, hi); }
+function datangkanTamu(el, pertama) {
+  const hw = HEWAN[S.tamu % HEWAN.length];
+  const N = pilihN(), Hh = HU, dua = N > 5;
+  const v = h(`<div class="abs visitor" style="${posU(40, Hh * .355, 360, 360)};left:-40%">${ART[hw.key]()}</div>`);
+  el.appendChild(v);
+  const bub = h(`<div class="bubble kb" style="${posU(430, Hh * .385, 340, dua ? 340 : 270)};visibility:hidden">${sp(dua ? "gelembung2" : "gelembung")}<div class="icon">${ART[hw.benda]()}</div><div class="dots">${'<i class="dot spr"></i>'.repeat(N)}</div></div>`);
+  el.appendChild(bub);
+  let siap = false, diminta = false;
+  const mulai = () => { if (diminta) return; diminta = true; clearIdle(); A.pop(); once(v, "hop"); setTimeout(() => layarHitung(hw, N), 350); };
+  onTap(v, (e) => { ripple(e); if (siap) mulai(); else diminta = "nanti"; });
+  onTap(bub, (e) => { ripple(e); if (siap) mulai(); });
+  masuk(v, hw, CFG.jalanMasuk).then(async () => {
+    if (screen !== "kebun" || !v.isConnected) return;
+    siap = true; bub.style.visibility = "visible"; once(bub, "pop"); once(v, "hop");
+    if (diminta === "nanti") { diminta = false; return mulai(); }
+    const selesai = await A.say(`sapaan/ada-${hw.key}`);
+    if (selesai && !diminta) A.clip(`hewan/${hw.key}`, 0.8);
+    // ajak lagi kalau diam: sekali setelah diamAjak, lalu setelah diamAjak×2
+    let kali = 0;
+    const ajak = () => { idleTimer = setTimeout(() => { if (screen !== "kebun" || diminta) return;
+      once(v, "wave"); A.say(`sapaan/ada-${hw.key}`); kali++; ajak(); }, CFG.diamAjak * 1000 * (kali === 0 ? 1 : 2)); };
+    ajak();
+    el.addEventListener("pointerdown", () => { if (!diminta) { clearIdle(); ajak(); } });
+  });
+}
+
+/* ---------- layar: hitung ---------- */
+function layarHitung(hw, N) {
+  const T = S.tingkat;
+  const jumlah = N + CFG.ekstra[T];
+  const otomatis = T <= 2;
+  const el = h(`<div class="scene hitung">
+    <div class="bd" style="background-image:url('${BD.hitung || ""}')"></div>
+    <div class="cloud" style="top:2%;width:${U(260)};height:${U(113)};animation-delay:-10s">${ART.awan()}</div>
+    <div class="abs animal-big">${ART[hw.key]()}</div>
+    <div class="bubble bh" style="left:50%;top:5%">
+      ${sp("gelembungH")}
+      <div class="icon">${ART[hw.benda]()}</div>
+      <div class="dots">${'<i class="dot spr"></i>'.repeat(N)}</div>
+      ${T >= 4 ? `<div class="numeral">${N}</div>` : ""}
+    </div>
+    <div class="abs basket">${ART.keranjangBelakang()}</div>
+    <div class="abs basket-front">${ART.keranjang()}</div>
+  </div>`);
+  show(el, "hitung");
+  el.addEventListener("pointerdown", ripple);
+  const animal = $(".animal-big", el), dots = [...el.querySelectorAll(".dot")], basket = $(".basket", el);
+
+  // ukuran & posisi (piksel di dalam stage)
+  const W = stage.clientWidth, H = stage.clientHeight, u = W / 100;
+  const field = { x: W * 0.03, y: H * 0.55, w: W * 0.94, h: H * 0.43 };
+  const cols = jumlah <= 6 ? 3 : 4, rows = Math.ceil(jumlah / cols);
+  const cell = Math.min(field.w / cols, field.h / rows);
+  const size = Math.min(cell * 0.96, jumlah <= 6 ? u * 30 : T <= 4 ? u * 26 : u * 24);
+  const gx = field.x + (field.w - cols * cell) / 2, gy = field.y + (field.h - rows * cell) / 2;
+  const home = [];
+  for (let i = 0; i < jumlah; i++) {
+    const r = Math.floor(i / cols), c = i % cols, inRow = Math.min(cols, jumlah - r * cols);
+    const off = (cols - inRow) * cell / 2;
+    home.push([gx + off + c * cell + (cell - size) / 2, gy + r * cell + (cell - size) / 2]);
+  }
+  // slot keranjang: deret berisi 5
+  const bk = { x: W * 0.16, y: H * 0.35, w: u * 68, h: u * 34 };
+  const slot = u * 18, step = bk.w * 0.86 / 5;
+  const slotPos = (k) => { const r = Math.floor(k / 5), c = k % 5;
+    return [bk.x + bk.w * 0.07 + c * step + (step - slot) / 2, bk.y + bk.h * 0.37 - slot * 0.72 - r * slot * 0.34]; };
+
+  const px = (x, y, w) => ({ left: (x / W * 100) + "%", top: (y / H * 100) + "%", width: `calc(var(--u)*${w / u})`, height: `calc(var(--u)*${w / u})` });
+  const items = [];
+  const basketList = [];
+  let busy = false, sela = false, jelaskan = false, selesai = false, keliru = 0, lastTap = performance.now();
+  for (let i = 0; i < jumlah; i++) {
+    const m = h(`<div class="mound">${ART.gundukan()}</div>`), mp = px(home[i][0] + size * .12, home[i][1] + size * .74, size * .76);
+    Object.assign(m.style, mp, { height: `calc(var(--u)*${size * .24 / u})` }); el.appendChild(m);
+    const it = h(`<div class="item ready"><div class="art">${ART[hw.benda]()}</div></div>`);
+    Object.assign(it.style, px(home[i][0], home[i][1], size));
+    el.appendChild(it); items.push(it); it.dataset.i = i;
+    onTap(it, (e) => { ripple(e); if (it.classList.contains("in-basket")) hitungUlang(); else ambil(it); });
+  }
+  const moveTo = (it, x, y, w, dur = 400) => {
+    const from = { left: it.style.left, top: it.style.top, width: it.style.width, height: it.style.height };
+    const to = px(x, y, w);
+    Object.assign(it.style, to);
+    return it.animate([from, { ...to, offset: 1 }], { duration: dur, easing: "steps(" + Math.max(3, Math.round(dur / 83)) + ")" }).finished.catch(() => {});
+  };
+  const isiDots = () => dots.forEach((d, k) => d.classList.toggle("on", k < basketList.length));
+  const update = () => { window.__game.hitung = { N, tingkat:T, isi: basketList.length, otomatis, selesai }; };
+  update();
+
+  async function ambil(it) {
+    if (selesai || it.classList.contains("in-basket") || it.classList.contains("done") || busy) return;
+    if (sela) { sela = false; A.stop(); }   // ketukan memotong suara pembuka / hitung ulang
+    if (otomatis && basketList.length >= N) return;
+    lastTap = performance.now(); it.classList.remove("hint");
+    const k = basketList.length; basketList.push(it); it.classList.add("in-basket"); it.classList.remove("ready");
+    A.pop(); update();
+    const [x, y] = slotPos(k);
+    moveTo(it, x, y, slot).then(() => isiDots());
+    A.enqueue(`angka/${basketList.length}`);
+    if (otomatis && basketList.length === N) {
+      selesai = true; update();
+      items.forEach(o => { if (!o.classList.contains("in-basket")) { o.classList.add("done"); o.style.opacity = .45; } });
+      await A.idle(); await wait(0.2);
+      if (screen === "hitung") berhasil();
+    }
+  }
+  // ketuk keranjang: hitung ulang isinya
+  onTap(basket, (e) => { ripple(e); hitungUlang(); });
+  async function hitungUlang() {
+    if (busy || selesai || !basketList.length) return; lastTap = performance.now();
+    A.stop(); sela = true;
+    for (let k = 0; k < basketList.length; k++) { once(basketList[k].querySelector(".art"), "wiggle"); A.enqueue(`angka/${k + 1}`); await wait(.05); }
+    await A.idle(); sela = false;
+  }
+  // ketuk hewan: berikan keranjang (tingkat 3–5) atau ulangi permintaan
+  onTap(animal, async (e) => {
+    ripple(e); if (busy || selesai || jelaskan) return; lastTap = performance.now();
+    once(animal, "wave");
+    if (otomatis || basketList.length === 0) { A.say(`hitung/${hw.key}-${N}`); flashDots(); return; }
+    busy = true;
+    if (basketList.length === N) { selesai = true; update(); busy = false; return berhasil(); }
+    keliru++; A.oops();
+    if (basketList.length < N) {
+      // "masih kurang": anak boleh langsung mengetuk wortel berikutnya (memotong penjelasan)
+      busy = false; jelaskan = true; sela = true;
+      if (await A.say("respon/kurang") && sela) {
+        for (let k = 0; k < basketList.length; k++) { once(basketList[k].querySelector(".art"), "wiggle"); A.enqueue(`angka/${k + 1}`); }
+        await A.idle();
+      }
+      if (sela) dots.slice(basketList.length).forEach(d => once(d, "flash"));
+      sela = false; jelaskan = false; return;
+    } else {
+      await A.say("respon/kebanyakan");
+      while (basketList.length > N) {
+        const it = basketList.pop(), i = +it.dataset.i;
+        it.classList.remove("in-basket"); it.classList.add("ready"); update();
+        moveTo(it, home[i][0], home[i][1], size, 450); isiDots(); A.whoosh();
+        A.enqueue(`angka/${basketList.length}`); await wait(0.5);
+      }
+      await A.idle();
+      selesai = true; update(); busy = false; return berhasil();
+    }
+    busy = false;
+  });
+  function flashDots() { dots.forEach((d, k) => setTimeout(() => once(d, "flash"), k * 120)); }
+
+  async function berhasil() {
+    clearIdle(); selesai = true; update();
+    // kesulitan adaptif
+    if (keliru >= CFG.turunTingkat) { S.tingkat = Math.max(1, S.tingkat - 1); S.beruntun = 0; }
+    else if (keliru === 0) { S.beruntun++; if (S.beruntun >= CFG.naikTingkat) { S.tingkat = Math.min(5, S.tingkat + 1); S.beruntun = 0; } }
+    else S.beruntun = 0;
+    S.panen[hw.benda] = (S.panen[hw.benda] || 0) + N; S.tamu++; simpan();
+    A.chime(); animal.classList.add("hop"); A.clip(`hewan/${hw.key}`, .8);
+    const [x, y] = centerOf(animal); burst(x, y, 18);
+    // keranjang melayang ke hewan
+    basketList.forEach((it, k) => setTimeout(() => moveTo(it, x - slot / 2, y, slot * .6, 500).then(() => it.style.opacity = 0), k * 60));
+    await wait(0.4);
+    await A.say(`pujian/${pujianAcak()}`);
+    await wait(CFG.perayaan * 0.5);
+    if (screen === "hitung") layarKebun(false, true);
+  }
+
+  // urutan pembuka: ucapkan permintaan sambil titik berkedip
+  (async () => {
+    sela = true; flashDots();
+    await A.say(`hitung/${hw.key}-${N}`);
+    sela = false; lastTap = performance.now();
+    const cek = () => { idleTimer = setTimeout(() => {
+      if (screen !== "hitung" || selesai) return;
+      if (!busy && !sela && performance.now() - lastTap >= CFG.petunjukDiam * 1000) {
+        if (!otomatis && basketList.length >= N) { once(animal, "wave"); A.say(`respon/beri-${hw.key}`); }
+        else { const it = items.find(o => o.classList.contains("ready") && !o.classList.contains("in-basket"));
+          if (it) { it.classList.remove("hint"); void it.offsetWidth; it.classList.add("hint"); setTimeout(() => it.classList.remove("hint"), 2200); }
+          A.say(`respon/ketuk-${hw.benda}`); }
+        lastTap = performance.now();
+      }
+      cek(); }, 1000); };
+    cek();
+  })();
+}
+let pujianTerakhir = 0;
+function pujianAcak() { let p; do { p = rnd(1, 6); } while (p === pujianTerakhir); pujianTerakhir = p; return p; }
+
+/* ---------- mulai ---------- */
+window.__game = { screen:"", state: () => S, reset: () => { S = fresh(); simpan(); } };
+try { const hot = window.claude?.hot; if (hot) { hot.snapshot(() => S); if (hot.data && typeof hot.data.mekar === "number") S = Object.assign(fresh(), hot.data); } } catch (e) {}
+stage = document.getElementById("stage");
+layout(); window.addEventListener("resize", () => { layout(); clearTimeout(window.__rz); window.__rz = setTimeout(gambarUlangLatar, 400); });
+document.addEventListener("contextmenu", e => e.preventDefault());
+["pointerup", "touchend", "click", "keydown"].forEach(t => document.addEventListener(t, () => A.unlock(), { capture: true, passive: true }));
+document.addEventListener("visibilitychange", () => { if (document.hidden) A.stop(); });
+stage.innerHTML = `<div class="memuat">✏️</div>`;
+setInterval(detak, 1000 / 24);
+ASET.semua = siapkanAset().catch(() => { ASET.siap = true; awalSiap(); });
+ASET.awal.then(() => layarMulai());
+</script>
+</body>
+</html>
