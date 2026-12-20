@@ -19,6 +19,7 @@ Audio dibuat di luar game oleh `tools/buat_audio.py` dari `audio/naskah.json`, l
 - **Kunci API:** dibaca dari `GEMINI_API_KEY` atau `--key-file`; tidak pernah ditulis ke repo.
 
 ## Deviations from design
+- `A.play()` tidak pernah menunggu tanpa batas: kalau `AudioContext` tidak berstatus `running` (HP atau iframe yang belum memberi izin suara), klip dilewati ke suara cadangan atau jeda sepanjang klip; kalau berjalan, ada pengaman `durasi + 0,5 dtk` selain `onended`. Tanpa ini, audio yang tertahan membuat layar Hitung macet setelah benda terakhir diketuk.
 - `A.stop()` menyelesaikan janji (promise) ucapan yang sedang diputar, jadi kode yang menunggu `A.say()`/`A.idle()` tidak macet saat suara dipotong ketukan.
 - Izin audio dibuka di `pointerdown` tombol ▶ dan juga di `pointerup`/`touchend`/`click`, karena browser HP memberi izin audio saat jari diangkat.
 - Musik latar belum ada (opsional di GDD).

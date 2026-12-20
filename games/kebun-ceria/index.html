@@ -320,13 +320,18 @@ const A = {
   // putar satu klip suara; resolve saat selesai. Klip yang hilang tidak boleh membuat game macet.
   async play(id, gain) {
     const b = await this.decode(id);
+    if (this.ctx && this.ctx.state !== "running") { try { this.ctx.resume(); } catch (e) {} }
     talking(true);
-    if (!b) { const p = this.speak(id); await (p || wait(0.6)); talking(false); return; }
+    // Audio yang tertahan (HP/iframe tanpa izin suara) tidak pernah memicu onended: jangan menunggunya.
+    if (!b || this.ctx.state !== "running") { const p = this.speak(id); await (p || wait(b ? Math.min(b.duration, 4) : 0.6)); talking(false); return; }
     return new Promise(res => {
       const s = this.ctx.createBufferSource(); s.buffer = b;
       if (gain) { const g = this.ctx.createGain(); g.gain.value = gain; s.connect(g); g.connect(this.vGain); } else s.connect(this.vGain);
-      this.voice = s; this.voiceRes = res;
-      s.onended = () => { if (this.voice === s) { this.voice = null; this.voiceRes = null; talking(false); } res(); };
+      let selesai = false;
+      const fin = () => { if (selesai) return; selesai = true; clearTimeout(jaga);
+        if (this.voice === s) { this.voice = null; talking(false); } if (this.voiceRes === fin) this.voiceRes = null; res(); };
+      const jaga = setTimeout(fin, (b.duration + 0.5) * 1000);   // pengaman: selesai juga kalau audio berhenti di tengah jalan
+      this.voice = s; this.voiceRes = fin; s.onended = fin;
       s.start();
     });
   },

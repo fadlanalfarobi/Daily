@@ -16,3 +16,4 @@
 
 ## History
 - 2026-12-20: kriteria ditulis.
+- [x] Audio yang tertahan (suspended) tidak membuat game macet. *(`tests/audio-tertahan.cjs` 2026-12-20: sebelum perbaikan, setelah benda terakhir layar tetap di Hitung dan ketukan diabaikan; sesudahnya kembali ke Kebun)*
