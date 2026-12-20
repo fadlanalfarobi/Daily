@@ -1,6 +1,6 @@
 # Kebun Ceria — Game Design Document
 
-**Versi:** 0.3 · **Diperbarui:** 2026-12-20 · [Fitur](#feature-index) · [Keputusan](#decisions) · [Change log](#change-log)
+**Versi:** 0.4 · **Diperbarui:** 2026-12-20 · [Fitur](#feature-index) · [Keputusan](#decisions) · [Change log](#change-log)
 
 ## Ringkasan
 Anak usia 3–5 tahun membantu **Nek Asih** merawat kebunnya. Hewan-hewan datang membawa permintaan kecil (minta 3 wortel, cari buah merah, tebak suara siapa). Setiap kali anak menolong, satu tanaman mekar sampai kebun penuh bunga. Di tengah kebun ada **rumah Nek Asih**. Di dalamnya setiap ruangan berisi teka-teki benda sehari-hari dan posisi. Tidak ada kalah dan tidak ada batas waktu. Satu sesi berakhir saat Nek Asih mengajak istirahat.
@@ -11,7 +11,7 @@ Anak usia 3–5 tahun membantu **Nek Asih** merawat kebunnya. Hewan-hewan datang
 | Audiens | Anak 3–5 tahun, belum bisa membaca, dimainkan sendiri atau ditemani orang tua |
 | Platform dan input | Browser HP dipegang **tegak** (rasio 9:16 sampai 9:21, lebar minimal 360 px CSS); tablet tegak didukung; sentuh, mouse di PC (D-007) |
 | Sesi | 5–15 menit (default 10), lalu ajakan istirahat |
-| Engine | HTML + JavaScript satu file tanpa library, gambar SVG dari kode, suara MP3 hasil TTS (D-001, D-002) |
+| Engine | HTML + JavaScript satu file tanpa library; gambar krayon digambar kode (Canvas2D + WebGL2) saat memuat; suara MP3 hasil TTS (D-001, D-002, D-010) |
 | Lingkup | Rilis kecil untuk keluarga, versi Arcade (≤ 8 putaran perbaikan) |
 | Bahasa | Bahasa Indonesia (suara dan semua teks untuk orang tua) |
 
@@ -61,7 +61,7 @@ hewan datang membawa permintaan → anak menolong (ketuk) → hewan senang + tan
 ## Arah
 - **Tokoh dan nama:** **Nek Asih**, dari filosofi pendidikan Ki Hajar Dewantara *Asah, Asih, Asuh*: **asah** (mengasah pikiran: berhitung, warna, kosakata), **asih** (mengasihi: tanpa hukuman), **asuh** (merawat dan membimbing: kebun yang tumbuh). Ketiganya adalah pilar game ini, dan namanya hanya dua suku kata sehingga mudah diucapkan anak (D-006).
 - **Tata letak tegak:** layar dibagi tiga zona. **Atas (±30%)** untuk langit, hewan, dan gelembung permintaan, yaitu hal yang dilihat. **Tengah (±25%)** untuk keranjang atau tempat tujuan. **Bawah (±45%)** untuk benda yang diketuk, di zona jempol, karena anak memegang HP dengan dua tangan atau HP tergeletak di pangkuan. Tombol ⚙ orang tua ada di pojok kanan atas, jauh dari zona jempol. Jika perangkat dimiringkan, game tetap tampil sebagai kolom tegak di tengah dengan hiasan rumput di kedua sisi. Tidak ada pesan "putar HP-mu", karena anak tidak bisa membacanya.
-- **Visual:** flat, bentuk bulat dan lembut, garis tepi tebal gelap-hangat. Langit siang pastel, rumput hijau segar. Semua karakter dan benda digambar SVG dari kode, jadi tidak ada aset pihak ketiga. Benda yang bisa diketuk punya bayangan dan sedikit "napas" (skala 1,00↔1,04).
+- **Visual:** buku cerita krayon (D-010). Semua gambar tampak seperti krayon lilin di atas kertas bertekstur: arsiran zig-zag yang sedikit keluar garis, garis tepi cokelat tua (tidak pernah hitam), dan langit disapu cat air biru. Warna dibatasi kotak 13 krayon ditambah biru untuk air. Setiap gambar dibuat dalam tiga varian garis yang bergantian 12× per detik ("boil"), dan semua gerak melangkah 12 fps seperti film gambar tangan. Tokoh berganti gambar pose (kelinci duduk/lompat, Nek Asih melambai). Benda yang bisa diketuk punya sedikit "napas" (skala 1,00↔1,04). Semua gambar dibuat kode, tanpa aset gambar pihak ketiga.
 - **Suara:** Nek Asih hangat, pelan, dan jelas. Hewan bersuara lucu dengan onomatope Indonesia (kukuruyuk, embek, mooo, guk guk, meong, kwek kwek). Efek suara lembut (pop, ting, desir bunga mekar) dibuat dengan Web Audio. Musik latar opsional dan pelan.
 - **Rasa:** jawaban benar disambut hewan melompat dan partikel daun/bunga selama ±1,2 dtk. Jawaban keliru: benda bergoyang pelan ±0,4 dtk, tanpa warna merah dan tanpa tanda silang.
 - **Aksesibilitas:** target sentuh ≥ 88 px CSS. Kontras tinggi. Warna tidak pernah jadi satu-satunya penanda (kecuali di aktivitas Warna, yang memang melatih warna). Tidak ada kedipan cepat.
@@ -84,6 +84,7 @@ hewan datang membawa permintaan → anak menolong (ketuk) → hewan senang + tan
 | D-006 | 2026-12-19 | Tokoh nenek bernama **Nek Asih** | Nek Ria (nama sementara); Nek Lestari; Nek Pertiwi | Pemilik minta nama berfilosofi. *Asah, Asih, Asuh* (Ki Hajar Dewantara) sama dengan tiga pilar game, dan dua suku katanya mudah diucapkan anak | [narasi-suara](features/narasi-suara/design.md) |
 | D-007 | 2026-12-19 | Orientasi **tegak** (portrait) sebagai satu-satunya tata letak | landscape utama dengan portrait didukung | Permintaan pemilik. HP lebih sering dipegang tegak oleh anak dan orang tua, dan satu tata letak lebih mudah dirapikan | [kebun](features/kebun/design.md), [hitung](features/hitung/design.md), [cari-benda](features/cari-benda/design.md) |
 | D-008 | 2026-12-20 | Sapi meminta kubis, bukan rumput | rumput; jerami | "Tiga rumput" bukan bahasa Indonesia yang wajar untuk berhitung; kubis bisa dihitung satu per satu | [hitung](features/hitung/design.md) |
+| D-010 | 2026-12-20 | Gaya visual buku cerita krayon; mesin krayon dan cat air diadaptasi dari demo "Crayon Picture Book" Lemo-Opuscar (kode MIT, kredit di `index.html`) | SVG flat (M1 awal); gambar latar dari model gambar Gemini | Pemilik merasa SVG flat "terlalu polos" dan "kurang hidup", lalu memilih contoh krayon (`contoh-gaya/`). Model gambar Gemini tidak tersedia di kuota gratis. Gambar dibuat sekali saat memuat (±3 dtk di desktop) lalu dipakai ulang sebagai sprite | semua |
 | D-009 | 2026-12-20 | Audio M1: model `gemini-3.8-flash-lite-tts`, 16 baris per request lalu dipotong di jeda hening | tunggu kuota harian `gemini-3.8-flash-tts` pulih; satu request per baris | Kuota gratis 10 request/hari/model; 95 baris satu-per-satu butuh 10 hari. Bisa dibuat ulang dengan model utama nanti lewat `tools/buat_audio.py` | [narasi-suara](features/narasi-suara/design.md) |
 
 ## Open questions
@@ -91,6 +92,7 @@ hewan datang membawa permintaan → anak menolong (ketuk) → hewan senang + tan
 - **Risiko:** (1) Apakah anak 3 tahun paham tanpa contoh? Diuji di M1 dengan anak sungguhan dan dicatat kapan ia pertama kali ragu. (2) Ukuran total audio: target ≤ 3 MB, diukur setelah naskah M1 dibuat. (3) Autoplay audio di iOS: sudah diatasi dengan Layar mulai, perlu dites di iPhone sungguhan.
 
 ## Change log
+**0.4 (2026-12-20):** seluruh game memakai gaya buku krayon (D-010): layar mulai, kebun, hitung, 5 hewan, 5 benda, 4 bunga, hiasan panen raya.
 **0.3 (2026-12-20):** kode M1 (Layar mulai, Kebun, Hitung, Narasi suara); D-008, D-009 dicatat.
 **0.2 (2026-12-19):** tokoh menjadi Nek Asih (D-006); tata letak tegak untuk Kebun, Hitung, dan Cari benda (D-007).
 **0.1 (2026-12-19):** draf pertama. Kebun, Hitung, Narasi suara, dan Cari benda dirancang; D-001–D-005 dicatat.

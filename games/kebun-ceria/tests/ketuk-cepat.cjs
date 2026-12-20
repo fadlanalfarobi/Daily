@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
   const page = await ctx.newPage(); const errs=[]; page.on('pageerror', e=>errs.push(e.message));
   await page.goto('http://127.0.0.1:8765/index.html'); await page.evaluate(() => localStorage.clear()); await page.reload();
   const tap = async (el) => { if (!el) return; const bb = await el.boundingBox(); if (!bb) return; await page.touchscreen.tap(bb.x+bb.width/2, bb.y+bb.height/2); };
-  await page.waitForTimeout(500); await tap(await page.$('.play')); await tap(await page.$('.play'));   // dobel ketuk Main
+  await page.waitForSelector('.play', { timeout: 20000 }); await page.waitForTimeout(500); await tap(await page.$('.play')); await tap(await page.$('.play'));   // dobel ketuk Main
   // ketuk hewan saat masih berjalan masuk
   await page.waitForFunction(() => document.querySelector('.visitor'), null, {timeout:8000}); await page.waitForTimeout(1000); console.log('visitor x saat diketuk', (await (await page.$('.visitor')).boundingBox()).x);
   await tap(await page.$('.visitor')); await tap(await page.$('.visitor'));

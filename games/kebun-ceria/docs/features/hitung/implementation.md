@@ -3,7 +3,7 @@
 **Diperbarui:** 2026-12-20 · [Design](design.md) · [Testing](testing.md)
 
 ## Approach
-Satu fungsi `layarHitung(hw, N)` di `index.html` membangun adegan dari DOM + SVG. `N` dipilih di Kebun saat hewan datang (`pilihN()`), supaya titik di gelembung kebun sama dengan permintaan. Posisi benda dihitung sekali dalam piksel, lalu disimpan sebagai `%` stage dan `var(--u)`, sehingga adegan tetap pas saat HP diputar. Suara angka diantrikan lewat `A.enqueue`, jadi ketukan cepat tidak saling memotong.
+Satu fungsi `layarHitung(hw, N)` di `index.html` membangun adegan dari DOM + sprite krayon (latar `BD.hitung` berisi langit, bukit, rumput, dan ladang; gundukan, benda, keranjang, dan gelembung adalah sprite). `N` dipilih di Kebun saat hewan datang (`pilihN()`), supaya titik di gelembung kebun sama dengan permintaan. Posisi benda dihitung sekali dalam piksel, lalu disimpan sebagai `%` stage dan `var(--u)`, sehingga adegan tetap pas saat HP diputar. Suara angka diantrikan lewat `A.enqueue`, jadi ketukan cepat tidak saling memotong.
 
 ## Code map
 | File / module | Role in this feature |
@@ -23,3 +23,4 @@ Tidak ada; kode sesuai design.md.
 
 ## History
 - 2026-12-20: diimplementasikan (M1).
+- 2026-12-20: gaya buku krayon (GDD D-010); gerak benda ke keranjang melangkah 12 fps.

@@ -17,9 +17,9 @@ const tapSel = async (sel) => { const el = typeof sel === 'string' ? await page.
 await page.goto('http://127.0.0.1:8765/index.html');
 await page.evaluate(() => localStorage.clear());
 await page.reload();
-await page.waitForTimeout(800); await shot('01-mulai');
+await page.waitForSelector('.play', { timeout: 20000 }); await page.waitForTimeout(800); await shot('01-mulai');
 await tapSel('.play');
-await page.waitForFunction(() => window.__game.screen === 'kebun', null, { timeout: 8000 });
+await page.waitForFunction(() => window.__game.screen === 'kebun', null, { timeout: 20000 });
 await page.waitForTimeout(400); await shot('02-kebun');
 await page.waitForTimeout(2200); await shot('03-tamu');
 const rounds = Number(process.argv[4] || 1);

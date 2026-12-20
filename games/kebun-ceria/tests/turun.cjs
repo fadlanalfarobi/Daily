@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
   await page.goto('http://127.0.0.1:8765/index.html');
   await page.evaluate(() => localStorage.setItem('kebunCeria.v1', JSON.stringify({ tingkat:3 }))); await page.reload();
   const tap = async (el) => { const bb = await el.boundingBox(); await page.touchscreen.tap(bb.x+bb.width/2, bb.y+bb.height/2); };
-  await page.waitForTimeout(500); await tap(await page.$('.play'));
+  await page.waitForSelector('.play', { timeout: 20000 }); await page.waitForTimeout(500); await tap(await page.$('.play'));
   await page.waitForFunction(() => document.querySelector('.visitor'), null, {timeout:8000}); await page.waitForTimeout(3500);
   await tap(await page.$('.visitor')); await page.waitForFunction(() => window.__game.screen === 'hitung');
   await page.waitForTimeout(400);
