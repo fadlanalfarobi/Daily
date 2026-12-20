@@ -1,11 +1,11 @@
 # Kebun (hub)
 
-**Status:** designed · **Diperbarui:** 2026-12-19 · [GDD](../../GDD.md)
+**Status:** in progress · **Diperbarui:** 2026-12-20 · [GDD](../../GDD.md) · [Implementation](implementation.md) · [Testing](testing.md)
 
 Layar utama dan "rumah" anak di dalam game. Kebun Nek Asih tampak dari depan di layar tegak: langit dan matahari paling atas, rumah Nek Asih di bawahnya, pagar dengan pintu kebun di tengah, dan 12 petak tanah (4 kolom × 3 baris) di bagian bawah, dekat jempol. Satu hewan tamu menunggu di pintu pagar dengan gelembung permintaan bergambar. Anak mengetuk hewan itu untuk mulai membantu. Setiap bantuan yang selesai membuat satu petak tanah menumbuhkan tanaman dengan animasi mekar. Melayani pilar **Dunia yang tumbuh karena anak**.
 
 ## Rules
-1. Saat Kebun dibuka, satu hewan tamu berjalan masuk dari kiri dan berhenti di pagar. Nek Asih menyapa: "Lihat, ada kelinci! Ayo kita bantu." Gelembung permintaannya menunjukkan gambar aktivitas (misalnya 3 titik + wortel).
+1. Saat Kebun dibuka, satu hewan tamu berjalan masuk dari kiri dan berhenti di pagar. Nek Asih menyapa: "Lihat, ada kelinci! Ayo kita bantu." Gelembung permintaannya menunjukkan gambar benda dan titik sebanyak jumlah yang akan diminta (N sudah dipilih saat hewan datang).
 2. Mengetuk hewan tamu membuka aktivitasnya sebagai adegan penuh layar. Setelah aktivitas selesai, layar kembali ke Kebun dan langsung memainkan animasi mekar pada petak kosong berikutnya (baris paling bawah dulu, kiri → kanan).
 3. Hewan tamu bergiliran menurut daftar aktivitas yang aktif: Hitung → Warna → Suara hewan → (ulang). Hewan untuk tiap aktivitas: Hitung = kelinci/ayam/sapi bergantian, Warna = kupu-kupu, Suara hewan = Nek Asih membawa kotak misteri.
 4. Jika anak tidak mengetuk apa pun selama `diam_ajak` detik, hewan tamu melambai dan Nek Asih mengajak lagi. Setelah itu tidak diulang terus; ajakan berikutnya baru muncul setelah `diam_ajak` × 2.
@@ -35,3 +35,4 @@ Layar utama dan "rumah" anak di dalam game. Kebun Nek Asih tampak dari depan di 
 ## History
 - 2026-12-19: dirancang.
 - 2026-12-19: tata letak tegak (D-007).
+- 2026-12-20: kode M1 (tanpa Rumah: mengetuk rumah baru bergoyang).

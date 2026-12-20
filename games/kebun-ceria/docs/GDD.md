@@ -1,6 +1,6 @@
 # Kebun Ceria — Game Design Document
 
-**Versi:** 0.2 · **Diperbarui:** 2026-12-19 · [Fitur](#feature-index) · [Keputusan](#decisions) · [Change log](#change-log)
+**Versi:** 0.3 · **Diperbarui:** 2026-12-20 · [Fitur](#feature-index) · [Keputusan](#decisions) · [Change log](#change-log)
 
 ## Ringkasan
 Anak usia 3–5 tahun membantu **Nek Asih** merawat kebunnya. Hewan-hewan datang membawa permintaan kecil (minta 3 wortel, cari buah merah, tebak suara siapa). Setiap kali anak menolong, satu tanaman mekar sampai kebun penuh bunga. Di tengah kebun ada **rumah Nek Asih**. Di dalamnya setiap ruangan berisi teka-teki benda sehari-hari dan posisi. Tidak ada kalah dan tidak ada batas waktu. Satu sesi berakhir saat Nek Asih mengajak istirahat.
@@ -35,9 +35,9 @@ hewan datang membawa permintaan → anak menolong (ketuk) → hewan senang + tan
 
 | Feature | Status | Scope | Summary | Docs |
 |---|---|---|---|---|
-| Kebun (hub) | designed | MVP | Layar utama: hewan datang bergiliran, 12 petak tanaman yang mekar | [design](features/kebun/design.md) |
-| Hitung | designed | MVP | "Kelinci mau 3 wortel": ketuk wortel, Nek Asih menghitung keras | [design](features/hitung/design.md) |
-| Narasi suara | designed | MVP | Suara Nek Asih (Vindemiatrix) dan suara hewan sebagai MP3 hasil TTS | [design](features/narasi-suara/design.md) |
+| Kebun (hub) | in progress | MVP | Layar utama: hewan datang bergiliran, 12 petak tanaman yang mekar | [design](features/kebun/design.md) |
+| Hitung | in progress | MVP | "Kelinci mau 3 wortel": ketuk wortel, Nek Asih menghitung keras | [design](features/hitung/design.md) |
+| Narasi suara | in progress | MVP | Suara Nek Asih (Vindemiatrix) dan suara hewan sebagai MP3 hasil TTS | [design](features/narasi-suara/design.md) |
 | Cari benda | designed | MVP | Di dapur: "Mana sendok?", anak mengetuk bendanya | [design](features/cari-benda/design.md) |
 | Warna | idea | MVP | "Cari buah merah!": ketuk semua buah berwarna itu | — |
 | Suara hewan | idea | MVP | Terdengar "Mooo!", anak mengetuk sapi dari 2–4 hewan | — |
@@ -45,10 +45,10 @@ hewan datang membawa permintaan → anak menolong (ketuk) → hewan senang + tan
 | Masak sup | idea | MVP | Di dapur: "Masukkan 2 wortel ke panci", memakai hasil panen kebun | — |
 | Di mana? | idea | MVP | Di kamar tidur: "Anak kucing di bawah kasur!", anak mengetuk tempatnya | — |
 | Rapikan | idea | MVP | Di kamar tidur: mainan ke kotak, buku ke rak | — |
-| Kesulitan adaptif | idea | MVP | Naik setelah 3 benar berturut-turut, turun setelah 2 kali keliru dalam satu permintaan | — |
+| Kesulitan adaptif | in progress | MVP | Naik setelah 3 benar berturut-turut, turun setelah 2 kali keliru dalam satu permintaan; untuk sementara aturannya di Hitung | [design](features/hitung/design.md) |
 | Area orang tua | idea | MVP | Tahan tombol 3 detik: suara, durasi sesi, aktivitas, reset, ringkasan kemajuan | — |
 | Istirahat | idea | MVP | Setelah durasi sesi: "Kebunnya mau tidur dulu", layar malam yang tenang | — |
-| Layar mulai | idea | MVP | Satu tombol besar "Main", sekaligus membuka izin audio browser | — |
+| Layar mulai | in progress | MVP | Satu tombol besar "Main", sekaligus membuka izin audio browser dan memuat audio (maks. 4 dtk tunggu) | [design](features/layar-mulai/design.md) |
 | Bentuk | idea | later | Pasang pintu bulat/segitiga/kotak ke kandang | — |
 | Besar–kecil | idea | later | "Gajah mau apel yang besar" | — |
 | Kamar mandi | idea | later | "Butuh apa?": sabun, handuk, sikat gigi | — |
@@ -83,11 +83,14 @@ hewan datang membawa permintaan → anak menolong (ketuk) → hewan senang + tan
 | D-005 | 2026-12-19 | Kebun dan Rumah Teka-teki digabung jadi satu dunia | dua game terpisah | Permintaan pemilik. Hasil panen dan bibit menghubungkan keduanya | [kebun](features/kebun/design.md), [cari-benda](features/cari-benda/design.md) |
 | D-006 | 2026-12-19 | Tokoh nenek bernama **Nek Asih** | Nek Ria (nama sementara); Nek Lestari; Nek Pertiwi | Pemilik minta nama berfilosofi. *Asah, Asih, Asuh* (Ki Hajar Dewantara) sama dengan tiga pilar game, dan dua suku katanya mudah diucapkan anak | [narasi-suara](features/narasi-suara/design.md) |
 | D-007 | 2026-12-19 | Orientasi **tegak** (portrait) sebagai satu-satunya tata letak | landscape utama dengan portrait didukung | Permintaan pemilik. HP lebih sering dipegang tegak oleh anak dan orang tua, dan satu tata letak lebih mudah dirapikan | [kebun](features/kebun/design.md), [hitung](features/hitung/design.md), [cari-benda](features/cari-benda/design.md) |
+| D-008 | 2026-12-20 | Sapi meminta kubis, bukan rumput | rumput; jerami | "Tiga rumput" bukan bahasa Indonesia yang wajar untuk berhitung; kubis bisa dihitung satu per satu | [hitung](features/hitung/design.md) |
+| D-009 | 2026-12-20 | Audio M1: model `gemini-3.8-flash-lite-tts`, 16 baris per request lalu dipotong di jeda hening | tunggu kuota harian `gemini-3.8-flash-tts` pulih; satu request per baris | Kuota gratis 10 request/hari/model; 95 baris satu-per-satu butuh 10 hari. Bisa dibuat ulang dengan model utama nanti lewat `tools/buat_audio.py` | [narasi-suara](features/narasi-suara/design.md) |
 
 ## Open questions
 - **Asumsi yang perlu dikonfirmasi:** durasi sesi default 10 menit; 12 petak tanaman per kebun.
 - **Risiko:** (1) Apakah anak 3 tahun paham tanpa contoh? Diuji di M1 dengan anak sungguhan dan dicatat kapan ia pertama kali ragu. (2) Ukuran total audio: target ≤ 3 MB, diukur setelah naskah M1 dibuat. (3) Autoplay audio di iOS: sudah diatasi dengan Layar mulai, perlu dites di iPhone sungguhan.
 
 ## Change log
+**0.3 (2026-12-20):** kode M1 (Layar mulai, Kebun, Hitung, Narasi suara); D-008, D-009 dicatat.
 **0.2 (2026-12-19):** tokoh menjadi Nek Asih (D-006); tata letak tegak untuk Kebun, Hitung, dan Cari benda (D-007).
 **0.1 (2026-12-19):** draf pertama. Kebun, Hitung, Narasi suara, dan Cari benda dirancang; D-001–D-005 dicatat.

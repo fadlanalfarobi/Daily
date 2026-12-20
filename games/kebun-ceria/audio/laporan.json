@@ -1,0 +1,254 @@
+{
+ "angka/1": {
+  "teks": "Satu!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 1.28,
+  "batch_cocok": true
+ },
+ "angka/2": {
+  "teks": "Dua!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 1.07,
+  "batch_cocok": true
+ },
+ "angka/3": {
+  "teks": "Tiga!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 1.1,
+  "batch_cocok": true
+ },
+ "angka/4": {
+  "teks": "Empat!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 1.15,
+  "batch_cocok": true
+ },
+ "angka/5": {
+  "teks": "Lima!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 1.17,
+  "batch_cocok": true
+ },
+ "angka/6": {
+  "teks": "Enam!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 0.78,
+  "batch_cocok": true
+ },
+ "angka/7": {
+  "teks": "Tujuh!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 1.26,
+  "batch_cocok": true
+ },
+ "angka/8": {
+  "teks": "Delapan!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 1.35,
+  "batch_cocok": true
+ },
+ "angka/9": {
+  "teks": "Sembilan!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 1.28,
+  "batch_cocok": true
+ },
+ "angka/10": {
+  "teks": "Sepuluh!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 0.88,
+  "batch_cocok": true
+ },
+ "hitung/kelinci-1": {
+  "teks": "Kelinci mau satu wortel!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 2.78,
+  "batch_cocok": true
+ },
+ "hitung/kelinci-2": {
+  "teks": "Kelinci mau dua wortel!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 3.26,
+  "batch_cocok": true
+ },
+ "hitung/kelinci-3": {
+  "teks": "Kelinci mau tiga wortel!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 3.23,
+  "batch_cocok": true
+ },
+ "hitung/kelinci-4": {
+  "teks": "Kelinci mau empat wortel!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 3.1,
+  "batch_cocok": true
+ },
+ "hitung/kelinci-5": {
+  "teks": "Kelinci mau lima wortel!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 3.22,
+  "batch_cocok": true
+ },
+ "hitung/kelinci-6": {
+  "teks": "Kelinci mau enam wortel!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 3.16,
+  "batch_cocok": true
+ },
+ "hitung/kelinci-7": {
+  "teks": "Kelinci mau tujuh wortel!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 3.06,
+  "batch_cocok": true
+ },
+ "hitung/kelinci-8": {
+  "teks": "Kelinci mau delapan wortel!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 3.18,
+  "batch_cocok": true
+ },
+ "hitung/kelinci-9": {
+  "teks": "Kelinci mau sembilan wortel!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 3.28,
+  "batch_cocok": true
+ },
+ "hitung/kelinci-10": {
+  "teks": "Kelinci mau sepuluh wortel!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 3.57,
+  "batch_cocok": true
+ },
+ "hitung/ayam-1": {
+  "teks": "Ayam mau satu jagung!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 2.95,
+  "batch_cocok": true
+ },
+ "hitung/ayam-2": {
+  "teks": "Ayam mau dua jagung!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 2.99,
+  "batch_cocok": true
+ },
+ "hitung/ayam-3": {
+  "teks": "Ayam mau tiga jagung!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 2.44,
+  "batch_cocok": true
+ },
+ "hitung/ayam-4": {
+  "teks": "Ayam mau empat jagung!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 2.99,
+  "batch_cocok": true
+ },
+ "hitung/ayam-5": {
+  "teks": "Ayam mau lima jagung!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 2.92,
+  "batch_cocok": true
+ },
+ "hitung/ayam-6": {
+  "teks": "Ayam mau enam jagung!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 2.98,
+  "batch_cocok": true
+ },
+ "hitung/ayam-7": {
+  "teks": "Ayam mau tujuh jagung!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 2.72,
+  "batch_cocok": true
+ },
+ "hitung/ayam-8": {
+  "teks": "Ayam mau delapan jagung!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 2.95,
+  "batch_cocok": true
+ },
+ "hitung/ayam-9": {
+  "teks": "Ayam mau sembilan jagung!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 3.6,
+  "batch_cocok": true
+ },
+ "hitung/ayam-10": {
+  "teks": "Ayam mau sepuluh jagung!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 3.33,
+  "batch_cocok": true
+ },
+ "hitung/kambing-1": {
+  "teks": "Kambing mau satu apel!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 3.21,
+  "batch_cocok": true
+ },
+ "hitung/kambing-2": {
+  "teks": "Kambing mau dua apel!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 3.13,
+  "batch_cocok": true
+ },
+ "hitung/kambing-3": {
+  "teks": "Kambing mau tiga apel!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 3.06,
+  "batch_cocok": true
+ },
+ "hitung/kambing-4": {
+  "teks": "Kambing mau empat apel!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 2.55,
+  "batch_cocok": true
+ },
+ "hitung/kambing-5": {
+  "teks": "Kambing mau lima apel!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 2.47,
+  "batch_cocok": true
+ },
+ "hitung/kambing-6": {
+  "teks": "Kambing mau enam apel!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 2.36,
+  "batch_cocok": true
+ },
+ "hitung/kambing-7": {
+  "teks": "Kambing mau tujuh apel!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 2.49,
+  "batch_cocok": true
+ },
+ "hitung/kambing-8": {
+  "teks": "Kambing mau delapan apel!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 2.58,
+  "batch_cocok": true
+ },
+ "hitung/kambing-9": {
+  "teks": "Kambing mau sembilan apel!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 3.05,
+  "batch_cocok": true
+ },
+ "hitung/kambing-10": {
+  "teks": "Kambing mau sepuluh apel!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 3.05,
+  "batch_cocok": true
+ },
+ "hitung/bebek-1": {
+  "teks": "Bebek mau satu roti!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 2.79,
+  "batch_cocok": true
+ },
+ "hitung/bebek-2": {
+  "teks": "Bebek mau dua roti!",
+  "model": "gemini-3.8-flash-lite-tts",
+  "detik": 2.63,
+  "batch_cocok": true
+ }
+}

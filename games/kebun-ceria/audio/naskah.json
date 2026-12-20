@@ -1,0 +1,493 @@
+{
+ "suara": {
+  "nek": {
+   "model": "gemini-3.8-flash-tts",
+   "voice": "Vindemiatrix",
+   "profile": "Nek Asih, a warm and cheerful Indonesian grandmother.",
+   "notes": "Speak Indonesian slowly, clearly and kindly, as if to a three-year-old. Only read the transcript."
+  },
+  "hewan": {
+   "model": "gemini-3.8-flash-tts",
+   "voice": "Puck",
+   "profile": "A playful cartoon farm animal in an Indonesian children's game.",
+   "notes": "Make the animal sound playfully and expressively, short and bright. Only read the transcript."
+  }
+ },
+ "baris": [
+  {
+   "id": "angka/1",
+   "text": "Satu!",
+   "voice": "nek"
+  },
+  {
+   "id": "angka/2",
+   "text": "Dua!",
+   "voice": "nek"
+  },
+  {
+   "id": "angka/3",
+   "text": "Tiga!",
+   "voice": "nek"
+  },
+  {
+   "id": "angka/4",
+   "text": "Empat!",
+   "voice": "nek"
+  },
+  {
+   "id": "angka/5",
+   "text": "Lima!",
+   "voice": "nek"
+  },
+  {
+   "id": "angka/6",
+   "text": "Enam!",
+   "voice": "nek"
+  },
+  {
+   "id": "angka/7",
+   "text": "Tujuh!",
+   "voice": "nek"
+  },
+  {
+   "id": "angka/8",
+   "text": "Delapan!",
+   "voice": "nek"
+  },
+  {
+   "id": "angka/9",
+   "text": "Sembilan!",
+   "voice": "nek"
+  },
+  {
+   "id": "angka/10",
+   "text": "Sepuluh!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/kelinci-1",
+   "text": "Kelinci mau satu wortel!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/kelinci-2",
+   "text": "Kelinci mau dua wortel!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/kelinci-3",
+   "text": "Kelinci mau tiga wortel!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/kelinci-4",
+   "text": "Kelinci mau empat wortel!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/kelinci-5",
+   "text": "Kelinci mau lima wortel!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/kelinci-6",
+   "text": "Kelinci mau enam wortel!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/kelinci-7",
+   "text": "Kelinci mau tujuh wortel!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/kelinci-8",
+   "text": "Kelinci mau delapan wortel!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/kelinci-9",
+   "text": "Kelinci mau sembilan wortel!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/kelinci-10",
+   "text": "Kelinci mau sepuluh wortel!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/ayam-1",
+   "text": "Ayam mau satu jagung!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/ayam-2",
+   "text": "Ayam mau dua jagung!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/ayam-3",
+   "text": "Ayam mau tiga jagung!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/ayam-4",
+   "text": "Ayam mau empat jagung!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/ayam-5",
+   "text": "Ayam mau lima jagung!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/ayam-6",
+   "text": "Ayam mau enam jagung!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/ayam-7",
+   "text": "Ayam mau tujuh jagung!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/ayam-8",
+   "text": "Ayam mau delapan jagung!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/ayam-9",
+   "text": "Ayam mau sembilan jagung!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/ayam-10",
+   "text": "Ayam mau sepuluh jagung!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/kambing-1",
+   "text": "Kambing mau satu apel!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/kambing-2",
+   "text": "Kambing mau dua apel!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/kambing-3",
+   "text": "Kambing mau tiga apel!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/kambing-4",
+   "text": "Kambing mau empat apel!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/kambing-5",
+   "text": "Kambing mau lima apel!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/kambing-6",
+   "text": "Kambing mau enam apel!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/kambing-7",
+   "text": "Kambing mau tujuh apel!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/kambing-8",
+   "text": "Kambing mau delapan apel!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/kambing-9",
+   "text": "Kambing mau sembilan apel!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/kambing-10",
+   "text": "Kambing mau sepuluh apel!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/bebek-1",
+   "text": "Bebek mau satu roti!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/bebek-2",
+   "text": "Bebek mau dua roti!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/bebek-3",
+   "text": "Bebek mau tiga roti!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/bebek-4",
+   "text": "Bebek mau empat roti!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/bebek-5",
+   "text": "Bebek mau lima roti!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/bebek-6",
+   "text": "Bebek mau enam roti!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/bebek-7",
+   "text": "Bebek mau tujuh roti!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/bebek-8",
+   "text": "Bebek mau delapan roti!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/bebek-9",
+   "text": "Bebek mau sembilan roti!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/bebek-10",
+   "text": "Bebek mau sepuluh roti!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/sapi-1",
+   "text": "Sapi mau satu kubis!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/sapi-2",
+   "text": "Sapi mau dua kubis!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/sapi-3",
+   "text": "Sapi mau tiga kubis!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/sapi-4",
+   "text": "Sapi mau empat kubis!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/sapi-5",
+   "text": "Sapi mau lima kubis!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/sapi-6",
+   "text": "Sapi mau enam kubis!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/sapi-7",
+   "text": "Sapi mau tujuh kubis!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/sapi-8",
+   "text": "Sapi mau delapan kubis!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/sapi-9",
+   "text": "Sapi mau sembilan kubis!",
+   "voice": "nek"
+  },
+  {
+   "id": "hitung/sapi-10",
+   "text": "Sapi mau sepuluh kubis!",
+   "voice": "nek"
+  },
+  {
+   "id": "respon/kurang",
+   "text": "Masih kurang. Ayo kita hitung lagi.",
+   "voice": "nek"
+  },
+  {
+   "id": "respon/kebanyakan",
+   "text": "Wah, kebanyakan! Kita kembalikan, ya.",
+   "voice": "nek"
+  },
+  {
+   "id": "respon/ayo-hitung",
+   "text": "Ayo kita hitung bersama.",
+   "voice": "nek"
+  },
+  {
+   "id": "respon/ketuk-wortel",
+   "text": "Ketuk wortelnya, sayang.",
+   "voice": "nek"
+  },
+  {
+   "id": "respon/ketuk-jagung",
+   "text": "Ketuk jagungnya, sayang.",
+   "voice": "nek"
+  },
+  {
+   "id": "respon/ketuk-apel",
+   "text": "Ketuk apelnya, sayang.",
+   "voice": "nek"
+  },
+  {
+   "id": "respon/ketuk-roti",
+   "text": "Ketuk rotinya, sayang.",
+   "voice": "nek"
+  },
+  {
+   "id": "respon/ketuk-kubis",
+   "text": "Ketuk kubisnya, sayang.",
+   "voice": "nek"
+  },
+  {
+   "id": "respon/beri-kelinci",
+   "text": "Sudah? Berikan ke kelinci, ya.",
+   "voice": "nek"
+  },
+  {
+   "id": "respon/beri-ayam",
+   "text": "Sudah? Berikan ke ayam, ya.",
+   "voice": "nek"
+  },
+  {
+   "id": "respon/beri-kambing",
+   "text": "Sudah? Berikan ke kambing, ya.",
+   "voice": "nek"
+  },
+  {
+   "id": "respon/beri-bebek",
+   "text": "Sudah? Berikan ke bebek, ya.",
+   "voice": "nek"
+  },
+  {
+   "id": "respon/beri-sapi",
+   "text": "Sudah? Berikan ke sapi, ya.",
+   "voice": "nek"
+  },
+  {
+   "id": "sapaan/halo",
+   "text": "Halo, sayang! Aku Nek Asih. Ayo kita ke kebun!",
+   "voice": "nek"
+  },
+  {
+   "id": "sapaan/ada-kelinci",
+   "text": "Lihat, ada kelinci! Ayo kita bantu.",
+   "voice": "nek"
+  },
+  {
+   "id": "sapaan/ada-ayam",
+   "text": "Lihat, ada ayam! Ayo kita bantu.",
+   "voice": "nek"
+  },
+  {
+   "id": "sapaan/ada-kambing",
+   "text": "Lihat, ada kambing! Ayo kita bantu.",
+   "voice": "nek"
+  },
+  {
+   "id": "sapaan/ada-bebek",
+   "text": "Lihat, ada bebek! Ayo kita bantu.",
+   "voice": "nek"
+  },
+  {
+   "id": "sapaan/ada-sapi",
+   "text": "Lihat, ada sapi! Ayo kita bantu.",
+   "voice": "nek"
+  },
+  {
+   "id": "sapaan/main-lagi",
+   "text": "Ayo main lagi!",
+   "voice": "nek"
+  },
+  {
+   "id": "pujian/1",
+   "text": "Hebat!",
+   "voice": "nek"
+  },
+  {
+   "id": "pujian/2",
+   "text": "Pintar sekali!",
+   "voice": "nek"
+  },
+  {
+   "id": "pujian/3",
+   "text": "Terima kasih, sayang!",
+   "voice": "nek"
+  },
+  {
+   "id": "pujian/4",
+   "text": "Wah, kamu jago!",
+   "voice": "nek"
+  },
+  {
+   "id": "pujian/5",
+   "text": "Bagus sekali!",
+   "voice": "nek"
+  },
+  {
+   "id": "pujian/6",
+   "text": "Hore!",
+   "voice": "nek"
+  },
+  {
+   "id": "kebun/mekar",
+   "text": "Lihat, bunganya mekar!",
+   "voice": "nek"
+  },
+  {
+   "id": "kebun/penuh",
+   "text": "Kebun kita penuh! Terima kasih, sayang!",
+   "voice": "nek"
+  },
+  {
+   "id": "hewan/kelinci",
+   "text": "Hap hap hap!",
+   "voice": "hewan"
+  },
+  {
+   "id": "hewan/ayam",
+   "text": "Kukuruyuuuk!",
+   "voice": "hewan"
+  },
+  {
+   "id": "hewan/sapi",
+   "text": "Mooooo!",
+   "voice": "hewan"
+  },
+  {
+   "id": "hewan/kambing",
+   "text": "Embeeeek!",
+   "voice": "hewan"
+  },
+  {
+   "id": "hewan/bebek",
+   "text": "Kwek kwek kwek!",
+   "voice": "hewan"
+  },
+  {
+   "id": "hewan/kucing",
+   "text": "Meooong!",
+   "voice": "hewan"
+  },
+  {
+   "id": "hewan/anjing",
+   "text": "Guk guk!",
+   "voice": "hewan"
+  }
+ ]
+}
